@@ -183,6 +183,7 @@ impl Default for InlineState {
     }
 }
 
+#[derive(Default)]
 struct AllocatedState {
     /// Where potential matches are kept between calls to Self::next.
     matches: MatchSet,
@@ -201,21 +202,6 @@ struct AllocatedState {
     end_deletion_tmp: Vec<Match>,
     #[cfg(feature = "trace_full")]
     detections: crate::Map<String, usize>,
-}
-
-impl Default for AllocatedState {
-    fn default() -> Self {
-        Self {
-            matches: MatchSet::default(),
-            matches_tmp: MatchSet::default(),
-            pending_commit: Vec::new(),
-            evict_tmp: Vec::new(),
-            deletion_tmp: Vec::new(),
-            end_deletion_tmp: Vec::new(),
-            #[cfg(feature = "trace_full")]
-            detections: Default::default(),
-        }
-    }
 }
 
 impl AllocatedState {
@@ -243,6 +229,8 @@ impl AllocatedState {
 
 impl<'a> Censor<Chars<'a>> {
     /// Creates a `Censor` from a `&str`, ready to censor or analyze it.
+    // Can't implement `FromStr`, since the `Censor` borrows the string.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &'a str) -> Self {
         let mut censor = Self::new(s.chars());
         // The output is usually the same length as the input.
@@ -380,7 +368,7 @@ impl<I: Iterator<Item = char>> Censor<I> {
     /// If called after analyze or a previous call to censor (except if reset is called in between).
     pub fn censor(&mut self) -> String {
         assert!(
-            !self.buffer.index().is_some(),
+            self.buffer.index().is_none(),
             "censor must be called before any other form of processing"
         );
         let mut output = String::with_capacity(self.output_capacity);
@@ -588,9 +576,7 @@ impl<I: Iterator<Item = char>> Censor<I> {
             } else if inline.censor_run_after_letter
                 && !inline.word_other
                 && !inline.word_begins_censored
-                && !(inline.censor_run_hash
-                    && inline.censor_run < 3
-                    && inline.word_single_uppercase)
+                && !is_name(inline)
             {
                 // Ends a word, e.g. "fu**", "f**", "F**", or "a##", but not "C##"
                 inline.self_censored_word = true;
@@ -730,7 +716,7 @@ impl CharInfo {
         let mut candidates = ArrayVec::<Candidate, 12>::new();
         for c in replacement
             .map(|a| a.as_str())
-            .unwrap_or(&&*raw_c.encode_utf8(&mut [0; 4]))
+            .unwrap_or(&*raw_c.encode_utf8(&mut [0; 4]))
             .chars()
         {
             // This replacement (uppercase to lower case) raises absolutely zero suspicion.
@@ -994,6 +980,11 @@ fn is_math_or_code(c: char) -> bool {
 /// before output) for pathological input (e.g. an endless run of combining marks). Realistic runs
 /// are a single base character and its combining marks, which is far shorter.
 const MAX_OPEN_PARENTHESIS_POSITIONS: usize = 8;
+
+/// Whether the current word, ending in a short run of '#', is a name (e.g. "C##", like "C#").
+fn is_name(inline: &InlineState) -> bool {
+    inline.censor_run_hash && inline.censor_run < 3 && inline.word_single_uppercase
+}
 
 /// Whether `c` is commonly a variable in exponentiation (e.g. "x**y"), and not part of a
 /// commonly self-censored word with a single letter on each side of the censor run (e.g. "s**t").
@@ -1719,6 +1710,8 @@ pub trait CensorStr: Sized {
     fn censor(self) -> String;
 
     /// Returns `true` if the text is inappropriate.
+    // Takes `self` by value, like the other methods, since it is implemented for `&str`.
+    #[allow(clippy::wrong_self_convention)]
     fn is_inappropriate(self) -> bool {
         self.is(Type::INAPPROPRIATE)
     }
@@ -2285,7 +2278,7 @@ mod tests {
         let (_total, positive, negative) = accuracy_of(checker, find_detections, compare_to);
         println!(
             "| [{}]({}) | {:.2}% | {:.2}% | {:.2}s |",
-            link.split('/').last().unwrap(),
+            link.split('/').next_back().unwrap(),
             link,
             positive * 100.0,
             negative * 100.0,
@@ -2350,7 +2343,7 @@ mod tests {
     #[serial]
     fn devanagari() {
         println!("f\u{0900}u\u{0900}c\u{0900}k");
-        const TEST: &'static str = "हत्यारा मकसहूद भाई तुम बड़ा मस्त काम करती।";
+        const TEST: &str = "हत्यारा मकसहूद भाई तुम बड़ा मस्त काम करती।";
         assert!(should_skip_censor(TEST));
         assert_eq!(TEST, TEST.censor());
     }

@@ -11,7 +11,12 @@ yew = { version = "0.21", features = ["csr"] }
 version = "0.3"
 features = [
     'HtmlInputElement',
+    'HtmlSelectElement',
     'HtmlTextAreaElement',
+    'History',
+    'Location',
+    'Url',
+    'UrlSearchParams',
 ]
 
 [profile.release]

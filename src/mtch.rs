@@ -119,11 +119,9 @@ impl Counters {
     /// Lane-wise saturating addition.
     #[inline(always)]
     pub fn saturating_add(self, other: Self) -> Self {
-        let mut ret = [0; 16];
-        for i in 0..16 {
-            ret[i] = self.0[i].saturating_add(other.0[i]);
-        }
-        Self(ret)
+        Self(std::array::from_fn(|i| {
+            self.0[i].saturating_add(other.0[i])
+        }))
     }
 
     /// The bit corresponding to `lane` (see [`Counters::increment`]) if `value`, otherwise zero.
@@ -154,21 +152,15 @@ impl Counters {
     /// Lane-wise saturating subtraction.
     #[inline(always)]
     pub fn saturating_sub(self, other: Self) -> Self {
-        let mut ret = [0; 16];
-        for i in 0..16 {
-            ret[i] = self.0[i].saturating_sub(other.0[i]);
-        }
-        Self(ret)
+        Self(std::array::from_fn(|i| {
+            self.0[i].saturating_sub(other.0[i])
+        }))
     }
 
     /// Lane-wise minimum (except for [`Counters::REPETITIONS`], which is unspecified).
     #[inline(always)]
     fn min_lanes(self, other: Self) -> Self {
-        let mut ret = [0; 16];
-        for i in 0..16 {
-            ret[i] = self.0[i].min(other.0[i]);
-        }
-        Self(ret)
+        Self(std::array::from_fn(|i| self.0[i].min(other.0[i])))
     }
 
     /// Lane-wise minimum, including [`Counters::REPETITIONS`].

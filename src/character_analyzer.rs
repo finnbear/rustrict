@@ -1,6 +1,6 @@
 #![feature(binary_heap_into_iter_sorted)]
 
-use image::{GrayImage, Luma, Rgb, RgbImage};
+use image::{GrayImage, Luma};
 use imageproc::drawing::draw_text_mut;
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
 use rusttype::{Font, Point, Scale};
@@ -104,6 +104,7 @@ fn main() {
     let output_file = OpenOptions::new()
         .create(true)
         .write(true)
+        .truncate(true)
         .open("./src/character_widths.bin")
         .unwrap();
     let mut buffered = BufWriter::new(output_file);
@@ -117,7 +118,7 @@ fn main() {
         let mut tmp = [0u8; 4];
         let s = c.encode_utf8(&mut tmp);
         buffered.write_all(s.as_bytes()).unwrap();
-        buffered.write_all(&[max_width as u8]).unwrap();
+        buffered.write_all(&[max_width]).unwrap();
 
         if max_width > 60 {
             println!("character '{}' has width {}", c, max_width);
@@ -162,6 +163,8 @@ fn width(c: char, font: &Font) -> usize {
     max.checked_sub(min).unwrap_or(0) as usize
 }
 
+/// Saves an image of `c`, for debugging.
+#[allow(dead_code)]
 fn render(c: char, font: &Font, resolution: u32) {
     let mut image = GrayImage::new(resolution, resolution);
 
@@ -173,7 +176,7 @@ fn render(c: char, font: &Font, resolution: u32) {
 
     let mut tmp = [0u8; 4];
     let text = c.encode_utf8(&mut tmp);
-    draw_text_mut(&mut image, Luma([255u8]), 0, 0, scale, &font, text);
+    draw_text_mut(&mut image, Luma([255u8]), 0, 0, scale, font, text);
 
-    let _ = image.save("image.png").unwrap();
+    image.save("image.png").unwrap();
 }

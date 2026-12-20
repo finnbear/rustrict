@@ -359,7 +359,7 @@ fn main() {
         for (c, (name, category)) in categories.iter().enumerate() {
             let (suffix, level) = levels[combo / 4usize.pow(c as u32) % 4];
             if level != rustrict::Type::NONE {
-                typ = typ | (*category & level);
+                typ |= *category & level;
                 names.push(format!("{name}{suffix}"));
             }
         }

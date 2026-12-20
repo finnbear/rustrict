@@ -18,9 +18,9 @@ lazy_static! {
             .chain(if cfg!(feature = "width") {
                     // Glyphs that render overlapping adjacent text: '꧁', '꧂', and '𒐩' (CUNEIFORM
                     // NUMERIC SIGN SEVEN).
-                    ['\u{A9C1}', '\u{A9C2}', '\u{12429}'].as_slice().into_iter().copied()
+                    ['\u{A9C1}', '\u{A9C2}', '\u{12429}'].as_slice().iter().copied()
                 } else {
-                    [].as_slice().into_iter().copied()
+                    [].as_slice().iter().copied()
                 })
             .collect()
     ));

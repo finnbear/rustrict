@@ -82,7 +82,7 @@ fn is_emoji(input: &str) -> bool {
         regex::Regex::new(EMOJI_REGEX).unwrap()
     });
 
-    EMOJI_REGEX.is_match(&input)
+    EMOJI_REGEX.is_match(input)
 }
 
 fn is_cyrillic(c: char) -> bool {
@@ -94,15 +94,14 @@ fn is_cyrillic(c: char) -> bool {
 }
 
 pub fn is_cjk(c: char) -> bool {
-    let cp: u32 = c.into();
-    (cp >= 0x4E00 && cp <= 0x9FFF)
-        || (cp >= 0x3400 && cp <= 0x4DBF)
-        || (cp >= 0x20000 && cp <= 0x2A6DF)
-        || (cp >= 0x2A700 && cp <= 0x2B73F)
-        || (cp >= 0x2B740 && cp <= 0x2B81F)
-        || (cp >= 0x2B820 && cp <= 0x2CEAF)
-        || (cp >= 0xF900 && cp <= 0xFAFF)
-        || (cp >= 0x2F800 && cp <= 0x2FA1F)
+    matches!(c, '\u{4E00}'..='\u{9FFF}' // CJK Unified Ideographs
+            | '\u{3400}'..='\u{4DBF}' // CJK Unified Ideographs Extension A
+            | '\u{20000}'..='\u{2A6DF}' // CJK Unified Ideographs Extension B
+            | '\u{2A700}'..='\u{2B73F}' // CJK Unified Ideographs Extension C
+            | '\u{2B740}'..='\u{2B81F}' // CJK Unified Ideographs Extension D
+            | '\u{2B820}'..='\u{2CEAF}' // CJK Unified Ideographs Extension E
+            | '\u{F900}'..='\u{FAFF}' // CJK Compatibility Ideographs
+            | '\u{2F800}'..='\u{2FA1F}') // CJK Compatibility Ideographs Supplement
 }
 
 #[derive(Debug, Eq, PartialEq, Clone)]
