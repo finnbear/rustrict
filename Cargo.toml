@@ -1,7 +1,7 @@
 [package]
 name = "rustrict"
 authors = ["Finn Bear"]
-version = "0.7.39"
+version = "0.7.40"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/finnbear/rustrict/"
@@ -84,5 +84,8 @@ censor_crate = { package = "censor", version = "0.3.0" }
 rustrict_old = { package = "rustrict", version = "0.7.36" }
 serial_test = "0.5"
 stfu_crate = { package = "stfu", version = "0.1.0" }
+better_profanity_crate = { package = "better-profanity", version = "=0.1.0" }
+badwords_core_crate = { package = "badwords-core", version = "=3.0.0" }
+profanite_core_crate = { package = "profanite-core", version = "=0.1.10" }
 bincode = "1.3.3"
 serde_json = "1"

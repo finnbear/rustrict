@@ -38,7 +38,7 @@
 - Performant
   - O(n) analysis and censoring
   - No `regex` (uses custom trie)
-  - 3 MB/s in `release` mode
+  - 10 MB/s in `release` mode
   - 100 KB/s in `debug` mode
 
 ## Limitations
@@ -172,14 +172,17 @@ If your use-case is chat moderation, and you store data on a per-user basis, you
 
 ## Comparison
 
-To compare filters, the first 100,000 items of [this list](https://raw.githubusercontent.com/vzhou842/profanity-check/master/profanity_check/data/clean_data.csv)
-is used as a dataset. Positive accuracy is the percentage of profanity detected as profanity. Negative accuracy is the percentage of clean text detected as clean. Time is benchmarked on one core of a AMD RYZEN AI MAX+ 395 in Balanced mode.
+![Positive vs. negative accuracy frontiers of rustrict and other filters on four datasets](pages/benchmark_accuracy.svg)
 
-| Crate | Accuracy | Positive Accuracy | Negative Accuracy | Time |
-|-------|----------|-------------------|-------------------|------|
-| [rustrict](https://crates.io/crates/rustrict) | 80.01% | 94.07% | 76.50% | 6s |
-| [censor](https://crates.io/crates/censor) | 76.16% | 72.76% | 77.01% | 13s |
-| [stfu](https://crates.io/crates/stfu) | 91.74% | 77.69% | 95.25% | 29s |
+![Mean latency vs. input length of rustrict and other filters](pages/benchmark_latency.svg)
+
+Positive accuracy is the percentage of toxic text detected. Negative accuracy is the percentage of clean text allowed. Each filter's line is the convex frontier of every combination of its documented options (`rustrict`: a minimum severity, or none, per `Type` category; `censor` and `stfu`: word lists; `badwords-core`, `profanite-core`, and `better-profanity`: matching options), since any point between two configurations can be reached by randomly choosing between them. Dots mark default configurations. Datasets:
+- [profanity-check](https://github.com/vzhou842/profanity-check): first 100,000 items.
+- [CONDA Dota 2 chat](https://github.com/usydnlp/CONDA): explicit toxicity is positive, other and action are negative, and implicit toxicity (like "ez") is excluded.
+- [Civil Comments](https://huggingface.co/datasets/shlomihod/civil-comments-wilds): first 100,000 items of the test split; toxicity >= 0.5 is positive.
+- [OLID](https://huggingface.co/datasets/christophsonntag/OLID) (tweets): training and test sets; offensive is positive.
+
+Latency is measured with each filter's default configuration on one core of a AMD RYZEN AI MAX+ 395 in Balanced mode. To reproduce, run `make downloads benchmark`.
 
 ## Development
 

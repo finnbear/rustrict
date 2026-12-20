@@ -118,7 +118,6 @@ impl Type {
         self.0.bits
     }
 
-    #[allow(dead_code)]
     pub(crate) fn to_weights(self) -> [i8; Self::WEIGHT_COUNT] {
         fn bits_to_weight(bits: u32) -> i8 {
             if bits == 0 {
@@ -138,6 +137,19 @@ impl Type {
             i += Self::WEIGHT_BITS;
             ret
         })
+    }
+
+    /// Whether `self` (the type of a word) is less evasive than `other`, but at least as severe in
+    /// every other category. For example, "nazi" supersedes "Nasi" (an evasion of it), and
+    /// "bitch" supersedes "bitc" (a truncation of it).
+    pub(crate) fn supersedes(self, other: Self) -> bool {
+        const EVASIVE_INDEX: usize = 4;
+        let (a, b) = (self.to_weights(), other.to_weights());
+        a[EVASIVE_INDEX] < b[EVASIVE_INDEX]
+            && a.iter()
+                .zip(b.iter())
+                .enumerate()
+                .all(|(i, (a, b))| i == EVASIVE_INDEX || a >= b)
     }
 
     pub(crate) fn from_weights(weights: &[i8; Self::WEIGHT_COUNT]) -> Type {

@@ -1,6 +1,9 @@
 use std::collections::VecDeque;
 use std::ops::RangeInclusive;
 
+/// Initial capacity of [`BufferProxyIterator::buffer`], in characters.
+const INITIAL_CAPACITY: usize = 32;
+
 /// This iterator buffers characters until they can be determined to be clean of profanity.
 pub(crate) struct BufferProxyIterator<I: Iterator<Item = char>> {
     iter: I,
@@ -17,6 +20,14 @@ impl<I: Iterator<Item = char>> BufferProxyIterator<I> {
             buffer_start_position: 0,
             buffer: VecDeque::new(),
         }
+    }
+
+    /// Allocates the buffer upon reading the first character (so that empty input doesn't
+    /// allocate), with enough capacity that it rarely needs to grow (it only holds characters that
+    /// may still need to be censored).
+    #[cold]
+    fn reserve_initial(&mut self) {
+        self.buffer.reserve_exact(INITIAL_CAPACITY);
     }
 
     /// Returns index of the last character read, or None if nothing has been read yet.
@@ -61,6 +72,9 @@ impl<I: Iterator<Item = char>> Iterator for BufferProxyIterator<I> {
     fn next(&mut self) -> Option<Self::Item> {
         let ret = self.iter.next();
         if let Some(val) = ret.as_ref() {
+            if self.buffer.capacity() == 0 {
+                self.reserve_initial();
+            }
             self.buffer.push_back(*val);
         }
         ret

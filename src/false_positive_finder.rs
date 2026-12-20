@@ -1,6 +1,7 @@
 use indicatif::ProgressBar;
 use lazy_static::lazy_static;
 use rayon::iter::IntoParallelRefIterator;
+use rayon::iter::ParallelExtend;
 use rayon::iter::ParallelIterator;
 use regex::Regex;
 use rustrict::{Censor, Type};
@@ -16,11 +17,20 @@ lazy_static! {
         .chain(include_str!("dictionary_common_valid_short.txt").lines())
         .filter(|&word| !word.is_empty() && !is_blocklisted(word))
         .collect();
+    /// Exact phrases, prefixed by '!' in dictionary_blocklist.txt, exempt from the blocklist.
+    static ref BLOCKLIST_EXCEPTIONS: HashSet<&'static str> = include_str!("dictionary_blocklist.txt")
+        .split("\n")
+        .filter_map(|l| l.strip_prefix('!'))
+        .collect();
     static ref VALID_SHORT: HashSet<&'static str> =
         include_str!("dictionary_common_valid_short.txt")
             .lines()
             .filter(|l| !l.is_empty())
             .collect();
+    static ref COMMON_DICTIONARY: HashSet<&'static str> = include_str!("dictionary_common.txt")
+        .lines()
+        .filter(|&w| !w.is_empty() && !is_blocklisted(w))
+        .collect();
     static ref CONCAT_DICTIONARY: HashSet<&'static str> = include_str!("dictionary_common.txt")
         .lines()
         .chain(include_str!("dictionary_common_valid_short.txt")
@@ -46,7 +56,7 @@ lazy_static! {
         .chain(
             include_str!("dictionary_blocklist.txt")
                 .split("\n")
-                .filter(|l| !l.is_empty())
+                .filter(|l| !l.is_empty() && !l.starts_with('!'))
                 .map(|l| Regex::new(l).unwrap())
         )
         .collect();
@@ -134,7 +144,7 @@ fn main() {
 
     let progress = ProgressBar::new(DICTIONARY.len() as u64);
 
-    let false_positives: HashSet<String> = DICTIONARY
+    let mut false_positives: HashSet<String> = DICTIONARY
         .par_iter()
         .filter_map(|&word| {
             progress.inc(1);
@@ -143,6 +153,22 @@ fn main() {
         .collect();
 
     progress.finish();
+
+    // Clean words followed by a '*' marking a correction (e.g. "tears*"), where the '*' would
+    // otherwise be read as a censored letter (e.g. "ars*"). Only words of at least 4 letters, as
+    // shorter ones are more likely to be censored profanity (e.g. "hat*" for "hate").
+    false_positives.par_extend(DICTIONARY.par_iter().filter_map(|&word| {
+        if word.chars().count() < 4
+            || !word.chars().all(char::is_alphabetic)
+            || Censor::from_str(word)
+                .analyze()
+                .is(Type::PROFANE | Type::OFFENSIVE | Type::SEXUAL | Type::MEAN)
+        {
+            return None;
+        }
+        let corrected = format!("{word}*");
+        maybe_false_positive(corrected.chars(), 0)
+    }));
 
     let progress = ProgressBar::new(CONCAT_DICTIONARY.len() as u64);
     progress.eta();
@@ -168,6 +194,37 @@ fn main() {
     });
 
     progress.finish();
+
+    // Accidental splits of profanity into common words (e.g. "pen is" or "go on"), which are
+    // likely to appear in normal text, but aren't necessarily found above (e.g. if one of the
+    // words is too short for `CONCAT_DICTIONARY`). Splits that are meant to be detected (e.g.
+    // "camel toe") must be added to dictionary_blocklist.txt.
+    PROFANITY.par_iter().for_each(|profanity| {
+        let profanity = profanity.trim_start_matches(' ');
+        if profanity.contains(' ') {
+            return;
+        }
+        for (split, _) in profanity.char_indices().skip(1) {
+            let (word1, word2) = profanity.split_at(split);
+            // Like `CONCAT_DICTIONARY`, but allow 3 letter words (e.g. "pen").
+            let common =
+                |w: &str| COMMON_DICTIONARY.contains(w) && (w.len() > 2 || VALID_SHORT.contains(w));
+            if !common(word1) || !common(word2) {
+                continue;
+            }
+            let word1_ptr = is_ignore_fp(word1.chars(), true).1;
+            let word2_ptr = is_ignore_fp(word2.chars(), true).1;
+            if let Some(false_positive) = maybe_false_positive(
+                word1
+                    .chars()
+                    .chain(std::iter::once(' '))
+                    .chain(word2.chars()),
+                word1_ptr ^ word2_ptr,
+            ) {
+                false_positives.lock().unwrap().insert(false_positive);
+            }
+        }
+    });
 
     let mut false_positives = false_positives.into_inner().unwrap();
 
@@ -197,11 +254,12 @@ fn main() {
 }
 
 fn is_blocklisted(phrase: &str) -> bool {
-    BLOCKLIST.iter().any(|p| {
-        p.find(phrase)
-            .map(|m| m.start() == 0 && m.end() == phrase.len())
-            .unwrap_or(false)
-    })
+    !BLOCKLIST_EXCEPTIONS.contains(phrase)
+        && BLOCKLIST.iter().any(|p| {
+            p.find(phrase)
+                .map(|m| m.start() == 0 && m.end() == phrase.len())
+                .unwrap_or(false)
+        })
 }
 
 #[allow(dead_code)]

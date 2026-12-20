@@ -41,3 +41,14 @@ Cучка
 упырь
 суки
 пидоры
+# Broken "evasion" tests (see test_evasion.txt)
+# Regressions accepted in exchange for O(N) and number accuracy:
+# (glued to a decimal number, so not a standalone word)
+123.5h17
+# Never detected (also by 0.7.39):
+c**t
+s**t
+h0l3
+h8 you
+k1ll y0ur53lf
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1la$$

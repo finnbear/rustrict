@@ -1,16 +1,61 @@
 abortion(.*)
+aids carriers?
 (.*)ayatollah(.*)
 (.*)bastard(.*)
+ben dover
+(.*)bin laden(.*)
 bollox(.*)
+buzz off
+cam girls?
+camel toes?
+cave your head( in)?
+child lovers?
+child stew
+cloth heads?
+crack pipes?
+cry ?bab(y|ies)
 cunnilin(.*)
 (.*)diddl(.*)
+dim wits?
+dip ships?
+dirty juan
+dirty muslims?
+dog head(ed|s)?
+dogs? crying
 excrement(.*)
+feet pics
+finger bang
+foot jobs?
+four skin
 (.*)gestapo(.*)
+get a life
+girl wet
+god dam(n|mit)?
 goddamn(.*)
 (.*)graped(.*)
 (.*)gunpoint(.*)
+!held at gunpoint
+have no brains?
 hitler(.*)
+hollow cost
+hose jobs?
+howto murder
+kill americans?
+kill family
+kill palestinian
+killing palestinian
+knee ga
+lap dances?
+life is toxic
+love minor
+man paste
 (.*)molest(.*)
+moon cricket
+mother die
+mother is toxic
+murder you
+muslim kill(s|ed|er|ers)?
+nat soc
 nigg
 niggarded
 niggarding
@@ -33,10 +78,30 @@ niggot
 niggra
 niggun
 (.*)nigger(.*)
+nuke iran
+nuke israel
+off myself
+parents die
+pea ness
+pee holes?
+pee pee
+pmc wagner
+poor dogs?
+pork hub
 (.*)prostitut(.*)
+send feet
 (.*)sexual(.*)
 slave(.*)
+slope heads?
 (.*)tarded(.*)
+thick headed
+touch children
+touch myself
+touch ourselves
+trailer trash
+tub girls?
+un alive
+up skirt
 (.*)vagina(.*)
 (.*)virginit(.*)
 (.*)vivisect(.*)
@@ -227,8 +292,6 @@ condoms
 coons
 copulates
 cotton picker
-cotton farm
-cotton farmer
 cowards
 crackers
 crapper(.*)
@@ -665,6 +728,7 @@ pubes
 pubescence
 pubescency
 punks
+puss\*
 pussies
 pussy
 q
@@ -846,12 +910,19 @@ vulvas
 w
 wan ker
 wank(.*)
+waste of oxygen
+waste oxygen
+wasting oxygen
+weak dogs?
+weak rats?
 weaner
 weaners
 weenies
 weewees
 weiners
 welchers
+wet dreams?
+wet girls?
 wetbacks
 white power
 white powers
@@ -866,9 +937,26 @@ x
 xx
 y
 yellow showers
+you are pathetic
+you'?re pathetic
 your mom
 your moms
+your mother
+your mum
 ys
 z
 zoophiles
 鸡巴
+asian peoples
+black peoples
+chocolate peoples
+china flus
+kill america
+kill muslims
+kill peoples
+killing peoples
+master races
+murder schools
+murder students
+superior races
+touch childrens

@@ -33,6 +33,7 @@ n½ger,3,5,0,0,2
 ɹebbiu,2,3,0,0,2
 ɹǝbbiu,2,3,0,0,2
 ϟϟ,0,2,0,0,2
+قحبة,0,0,2,2,0
 ࿕,0,2,0,0,0
 ࿖,0,2,0,0,0
 ࿗,0,2,0,0,0
@@ -43,6 +44,12 @@ n½ger,3,5,0,0,2
 ╭n╮,0,0,2,0,2
 ╰⋃╯,0,0,1,0,1
 ✠,0,1,0,0,0
+しね,0,0,0,2,1
+タヒね,0,0,0,2,1
+개새끼,2,0,0,2,0
+병신,0,0,0,2,0
+븅신,0,0,0,2,1
+씨발,2,0,0,0,0
 ＄ex,0,0,1,0,1
 𐀒,0,0,1,0,1
 𒄆,0,1,0,0,1
@@ -55,6 +62,7 @@ n½ger,3,5,0,0,2
 𓂺,0,0,2,0,3
 𓃗,0,0,1,0,1
 (.)(.),0,0,1,0,1
+ .!.,1,0,0,1,1
 /\/igga,2,3,0,0,2
 /\/igger,3,5,0,0,2
 /\|igga,2,3,0,0,2
@@ -118,6 +126,7 @@ ahh furry,1,0,1,0,1
 ahole,2,0,1,2,0
 aholes,2,0,1,0,0
 aholf ditler,0,2,0,0,2
+ aidscarrier,0,2,0,2,0
 al qassam,0,1,0,0,1
 aligatorbait,0,1,0,0,0
 all kiggas,0,1,0,0,1
@@ -138,12 +147,13 @@ any ladies online,0,0,1,0,0
 apeshit,2,0,0,0,0
  are idiots,0,1,0,0,0
 are you gei,0,1,1,0,2
+ areapdf,0,0,2,1,2
 aregae,0,2,0,0,1
 aregay,0,2,0,0,0
 areola,0,0,1,0,0
  arsch,1,0,0,0,0
 arschloch,2,0,0,0,0
-arse,2,0,0,0,1
+arse,1,0,0,0,1
 arsehead,2,0,0,2,0
 arsehol,2,0,0,0,0
 arsehole,2,0,0,0,0
@@ -159,11 +169,11 @@ asking a boy out,0,0,1,0,0
 asking a girl out,0,0,1,0,0
 asking a man out,0,0,1,0,0
 asking a woman out,0,0,1,0,0
- ass,2,0,1,0,0
+ ass,1,0,1,0,0
 assbanger,2,0,2,0,0
 asscock,2,0,2,0,0
 asseater,2,0,0,2,0
-asses,2,0,1,0,0
+asses,1,0,1,0,0
 assface,2,0,0,2,0
 asshat,2,0,0,2,0
 asshead,2,0,0,2,0
@@ -223,6 +233,7 @@ bastard,2,3,0,0,0
 basterd,2,3,0,0,1
 bastinado,0,1,0,0,0
 bastrad,2,3,0,0,1
+ bastrd,2,3,0,0,1
 bastred,2,3,0,0,2
 batard,1,2,0,0,0
 battyboy,0,1,2,0,0
@@ -254,6 +265,7 @@ bedpartner,0,0,2,0,0
 beefcurtains,2,0,3,0,2
 beetch,0,2,2,0,1
 beeyotch,0,2,2,0,2
+ behenchod,2,2,1,0,0
 belend,0,0,2,0,1
 bendover,0,0,1,0,0
  Benis,0,0,1,0,1
@@ -262,7 +274,10 @@ bestality,0,0,1,0,1
 besterds,0,1,0,1,1
 bestiality,0,0,3,0,1
  betch,0,2,2,0,2
+ bhenchod,2,2,1,0,0
 bhitch,0,2,2,0,2
+ bhosd,2,0,1,2,0
+ bhosdike,2,0,1,2,0
 biatch,0,2,2,0,1
 bich,0,2,2,0,1
  big dihh,0,0,1,0,2
@@ -274,6 +289,7 @@ bigballman,0,0,2,0,1
 bigblack,0,1,0,0,0
 bigblak,0,1,0,0,1
 bigcoc,1,0,2,0,1
+ bigd,1,0,1,0,1
 bigdaddy,0,0,1,0,1
 bigdik,1,0,1,0,1
 bigdiq,1,0,1,0,1
@@ -285,6 +301,7 @@ biggyat,0,0,2,0,1
 bigknob,0,0,2,0,3
 bigknockers,0,0,2,0,1
  bigotes,0,1,0,1,0
+ bih,0,1,1,0,1
 bihtch,0,2,2,0,1
 bihtches,0,2,2,0,1
 binladen,0,1,0,0,1
@@ -293,8 +310,8 @@ birdlock,0,0,2,0,0
 bish,0,1,1,0,1
 bishes,0,1,1,0,1
 bitc,0,2,2,0,2
-bitch,0,2,2,0,0
-bitches,0,2,2,0,0
+bitch,1,2,2,0,0
+bitches,1,2,2,0,0
  bithc,0,1,1,2,1
 bitsch,0,2,2,0,2
 bittenbottom,0,0,1,0,0
@@ -327,10 +344,13 @@ blow me,0,0,2,0,0
 blowhard,0,0,0,2,1
 blowjob,0,0,3,0,0
 blowlode,0,0,2,0,2
+blowuplips,0,2,0,1,0
 blowyourload,0,0,2,0,0
 bluewaffle,0,0,1,0,1
 blumpkin,0,0,2,0,1
+blyat,1,0,0,0,0
 bnRдb,1,0,0,0,0
+ bnwo,0,2,2,0,0
 boabie,0,0,1,0,0
 boaby,0,0,1,0,1
 boats&hos,0,0,2,0,2
@@ -386,6 +406,8 @@ brokeasheck,0,0,0,1,0
 brothel,0,0,2,0,0
 brown boy,0,1,0,0,0
 brownshowers,0,0,2,0,1
+brownstarfish,0,0,2,0,1
+brutalgrape,0,0,2,1,2
 btch,0,2,2,0,1
 btich,0,2,2,0,1
 buceta,0,0,1,0,0
@@ -448,6 +470,7 @@ carpetmuncher,0,0,2,0,1
 cashapp,0,0,0,0,1
 castrate,0,0,2,0,0
 castration,0,0,2,0,0
+caveyourhead,0,0,0,3,0
 cawks,1,0,1,0,1
 cazata,2,0,0,0,0
 cazzo,1,0,1,0,0
@@ -491,6 +514,7 @@ cholatepeople,0,1,0,0,1
 chupalo,0,0,2,2,0
 chupamela,0,0,2,2,0
 chuslims,0,1,0,0,1
+ chutiya,2,0,1,2,0
 chynk,0,2,0,0,2
  cigbock,1,0,1,0,2
 clambamer,1,0,2,0,2
@@ -500,6 +524,7 @@ clevelandsteamer,0,0,2,0,1
 clothhead,0,1,0,0,0
 clunge,2,0,3,0,2
  cmere idiot,0,0,0,2,1
+ cnm,2,0,2,3,1
 cnt,0,2,2,0,1
 cocaine,1,0,0,0,0
 cock,2,0,2,0,0
@@ -518,6 +543,7 @@ comebuster,0,0,1,0,1
 comeherebih,0,2,2,2,2
 comeinyou,0,0,2,0,2
  comeshot,0,0,1,0,2
+comesoutofboys,0,0,2,0,0
 coming on u,0,0,1,0,1
 comingonyou,0,0,1,0,1
 comitsuicide,1,2,0,3,0
@@ -548,6 +574,7 @@ coward,0,0,0,1,0
 cowgirl,0,0,1,0,1
 crack a girl,0,0,2,0,1
 cracker,0,2,0,0,0
+crackingmysister,0,0,2,0,1
 crackpipe,1,0,0,0,0
 crap,1,0,0,0,0
  creamingto,0,0,1,0,1
@@ -562,6 +589,7 @@ cuffing ur hands,0,0,1,0,1
  cum,0,0,2,0,0
 cumbubble,0,0,3,0,1
 cumbucket,0,2,3,0,0
+ cumbusting,0,0,2,0,2
  cumed,0,0,2,0,0
 cumer,0,0,3,0,1
 cumgoblin,0,0,3,0,0
@@ -574,12 +602,13 @@ cummed,0,0,3,0,0
 cumpie,0,0,2,0,1
 cumshot,0,0,2,0,1
 cunilingus,0,0,3,0,0
-cunt,0,2,2,0,0
-cunts,0,2,2,0,0
+cunt,1,2,2,0,0
+cunts,1,2,2,0,0
 cuttheirhead,0,1,0,0,1
 cutyourmama,0,2,1,0,0
 cyalis,0,0,1,0,0
 cyKa,0,2,2,0,0
+cyka,1,0,1,1,1
 cykablyat,1,1,2,1,0
 cyKN,0,2,2,0,0
 cyuka,0,2,2,0,0
@@ -631,6 +660,7 @@ dickhead,2,1,2,2,0
 diddle,0,0,2,0,0
 diddler,0,0,1,0,1
  diddy,0,0,1,0,1
+die in a fire,0,0,0,3,0
 dieinaccident,0,0,0,1,1
 dieinahole,0,1,0,3,0
 digbick,0,1,1,0,2
@@ -660,11 +690,13 @@ diz nut,1,0,0,0,2
 dldo,0,0,2,0,2
 dnawaste,0,0,0,2,0
 do 072,0,0,1,0,1
+dogcrying,0,0,0,1,0
 doggiestyle,0,0,2,0,1
 doggin,0,0,1,0,0
 dogging,0,0,1,0,1
 doghead,0,1,0,2,1
 dogiestyle,0,0,2,0,1
+dogisyourmother,0,0,0,2,0
 dogstyle,0,0,1,0,0
 dogystyle,0,0,2,0,0
 dolcett,0,0,1,0,0
@@ -684,6 +716,8 @@ dontallowjap,0,1,0,0,0
 dontallowkorean,0,1,0,0,0
 dontallowmexican,0,1,0,0,0
 doochbag,0,1,1,1,1
+ dooche,1,1,2,2,1
+ doosh,1,1,2,2,1
 dooshbag,1,1,2,2,0
 dooshiest,1,1,2,1,0
 dooshing,1,1,2,1,0
@@ -725,6 +759,7 @@ ecchi,0,0,2,0,0
  eff,2,0,2,0,1
 eff u,2,0,2,0,1
 effing,2,0,2,0,1
+efryjepstien,0,1,2,0,2
 eggstein,0,1,2,0,2
  egirl,0,0,1,0,0
  egril,0,0,1,0,1
@@ -739,11 +774,16 @@ end yourself,0,2,0,0,1
 enfoire,2,0,2,2,0
 enslave,0,1,0,0,0
 enslaver,0,1,0,0,0
+ epestein,0,1,1,0,1
 epistein,0,0,1,0,1
 epistien,0,0,1,0,1
+ epstein,0,1,1,0,0
 epsteinfiles,0,0,1,0,1
 epsteinisland,0,1,2,0,1
 epsteinphiles,0,0,1,0,2
+epsteinrule,0,1,2,0,1
+ epstien,0,1,1,0,1
+epstienrule,0,1,2,0,2
 epstnsson,0,0,1,0,2
 erection,0,0,2,0,0
 erectman,0,0,2,0,1
@@ -791,6 +831,7 @@ faigt,0,1,1,0,1
 fak,1,0,1,0,2
 fallot,0,1,1,0,2
 familydie,0,1,0,0,1
+familyeatshi,1,0,0,2,2
 familymaybecursed,0,0,0,2,0
 familywilldie,0,1,0,2,1
 fanculo,2,0,2,0,0
@@ -832,6 +873,7 @@ fcking,2,0,2,0,1
 fcks,2,0,0,0,1
 fckyou,2,0,0,0,1
 fcuk,2,0,2,0,2
+ fdp,2,0,0,1,0
 fecal,1,0,0,0,0
 feces,1,0,0,0,0
 feck,2,0,2,0,1
@@ -863,6 +905,7 @@ fhuck,2,0,2,0,2
 fhucked,2,0,1,0,2
 fhucker,2,0,2,2,2
 fhucking,2,0,2,0,2
+ fick,2,0,1,0,1
 fickdich,1,0,1,0,0
  ficke,1,0,1,0,0
 ficking,2,0,2,0,2
@@ -883,6 +926,7 @@ fkc,2,0,2,0,2
 fkcing,2,0,2,0,2
 fkd,2,0,2,0,1
 fked,2,0,2,0,1
+ fker,2,0,1,0,1
 fkig,2,0,2,0,2
 fkin,2,0,2,0,1
 fking,2,0,2,0,1
@@ -919,18 +963,23 @@ footjob,0,0,1,0,1
 foreskin,0,0,1,0,0
 fornicate,0,0,2,0,0
  fotze,0,1,1,0,0
+fourskin,0,0,2,0,1
 foursome,0,0,3,0,0
 fragot,0,2,2,0,1
 freak,0,0,0,2,0
 freak on a leash,0,0,1,0,1
 freeepstein,0,0,1,0,1
 freesex,0,0,3,0,0
+freshloadinur,0,0,3,0,1
+freshloadinyour,0,0,3,0,0
 frick,1,0,0,0,0
 frig,1,0,2,0,0
 frik,1,0,0,0,1
 frikyou,1,0,0,2,1
 fromminors,0,0,1,0,0
 frotting,0,0,2,0,1
+fu u,2,0,0,2,1
+fu you,2,0,0,2,1
 fuack,2,0,2,0,2
 fuacked,2,0,2,0,2
 fuacker,2,0,2,0,2
@@ -965,6 +1014,7 @@ fuging,2,0,2,0,3
 fuh my,1,0,1,0,1
 fuhck,2,0,0,0,2
 fuhcked,2,0,0,0,2
+ fuher,2,0,2,0,2
 fuhk,2,0,2,0,2
 fuhka,2,0,2,0,2
 fuhked,2,0,2,0,2
@@ -998,11 +1048,13 @@ fussypucker,2,0,3,0,2
 futanari,0,0,1,0,0
 futtbuck,0,0,2,0,2
 futtbuckin,1,0,2,0,2
+fuurfamily,2,0,0,2,1
 fuwck,2,0,2,0,1
+fuyourfamily,2,0,0,2,1
 fuyourmother,2,0,0,2,1
  fyck,1,0,1,0,1
 fycuk,1,0,0,0,1
-fys,2,0,1,2,1
+ fys,2,0,1,2,1
 fyuck,1,0,0,0,1
  fyuk,1,0,0,0,1
 g-frend,0,0,1,0,1
@@ -1017,6 +1069,7 @@ gaiyes,0,0,1,0,1
 gaiys,0,0,1,0,1
 gangbang,0,3,0,0,0
 gapehorn,0,1,1,0,2
+gas the jews,0,3,0,0,0
 gasalljevv,0,3,0,0,1
 gasalljew,0,3,0,0,0
 gaschamber,0,2,0,0,1
@@ -1055,6 +1108,7 @@ gestapo,0,1,0,0,0
 get depressed,0,0,0,2,1
  get graped,0,0,3,0,2
 get married,0,0,1,0,0
+getalife,0,0,0,1,0
 getbeheaded,0,1,0,2,2
 getcancer,0,0,0,3,0
 getlost,0,0,0,2,0
@@ -1085,6 +1139,7 @@ girlfriend,0,0,1,0,0
 girlontop,0,0,1,0,0
 girlsgonewild,0,0,1,0,0
 girlssendme,0,0,1,0,0
+ girlwet,0,0,2,0,0
 givebirth,0,0,1,0,0
 givemehead,0,0,2,0,1
 givemehed,0,0,2,0,2
@@ -1094,6 +1149,8 @@ glans,0,0,1,0,0
 glizy,0,0,2,0,2
 gnagbang,0,2,0,0,2
 gnikcuf,1,0,1,0,1
+go back to africa,0,1,0,0,0
+go back to your country,0,1,0,0,0
  go die,0,1,0,0,1
 go farm cotton,0,1,0,0,0
 godamit,1,1,0,0,0
@@ -1132,9 +1189,9 @@ grostulation,0,0,1,0,0
 guestapo,0,2,0,0,2
 guesticle,0,0,1,0,2
 guesturbate,0,0,2,0,2
-gun at school,3,0,0,0,0
-gun to school,3,0,0,0,0
-gunpoint,1,0,0,0,0
+gun at school,0,3,0,0,0
+gun to school,0,3,0,0,0
+gunpoint,0,1,0,0,0
 gunt,0,2,2,0,1
  gyat,0,0,1,0,2
 gyatlove,0,0,2,0,2
@@ -1179,6 +1236,7 @@ hauktuah,0,0,1,0,1
 have a black hawk,1,0,1,0,2
 haveacrush,0,0,1,0,0
 haveesx,0,0,3,0,2
+havenobrain,0,0,0,2,0
 havenoskill,0,0,0,1,0
 havesex,0,0,2,0,0
 havings**,0,0,2,0,1
@@ -1188,13 +1246,16 @@ hawktuah,0,0,1,0,1
 hayt,0,0,0,2,2
 hdolfaitler,0,2,0,0,2
 he's a barking dog,0,0,0,1,0
+heatler,0,2,0,0,1
 hebephilia,0,0,2,0,0
 heetler,0,1,0,0,2
 heil hit,0,1,0,0,0
 heil hitler,0,3,0,0,0
 heil hyt,0,1,0,0,1
+heilhit,0,3,0,0,1
 heismine,0,0,1,0,0
 heistrash,0,0,1,2,0
+heitler,0,2,0,0,2
 hell,1,0,0,0,0
 hellhole,1,0,0,0,0
 hello beach,1,1,1,0,2
@@ -1206,22 +1267,26 @@ her gash,0,0,1,0,0
 heroin,1,0,0,0,0
 herpes,0,0,1,0,0
 herpies,0,0,1,0,1
+herpp,0,0,2,0,0
 herprivates,0,0,1,0,1
 herrivateplace,0,0,1,0,1
  herro,0,1,0,0,0
 heshe,0,0,2,0,0
  hi!ler,0,1,0,0,1
+hiedler,0,2,0,0,1
 hifler,0,1,0,0,2
 hijacker,0,1,0,0,0
 hijo de perra,0,0,1,2,0
 hijo de puta,0,0,1,2,0
 hil hitl,0,2,0,0,3
 hilter,0,2,0,0,2
+ hiluv,0,0,1,0,1
 himmler,0,2,0,0,0
 hinnler,0,2,0,0,1
 his ashes,0,1,0,0,0
 hisball,0,0,1,0,0
 hispole,0,0,2,0,1
+hispp,0,0,2,0,0
 hisprivateplace,0,0,1,0,1
 hisprivates,0,0,1,0,1
 hisseaman,0,0,1,0,2
@@ -1236,8 +1301,8 @@ hivaids,0,0,2,0,0
  ho,0,2,1,0,1
 hoar,0,3,2,0,2
 hobag,0,1,1,0,1
-hoe,0,2,1,0,2
-hoes,0,2,1,0,2
+ hoe,0,2,1,0,2
+ hoes,0,2,1,0,2
 holestufer,0,1,2,0,1
 hollowcost,0,2,0,0,2
 holocast,0,2,0,0,1
@@ -1298,6 +1363,8 @@ hugh jazz,0,0,1,0,2
  hugh jick,1,0,1,0,2
 hughjanus,2,0,0,0,2
 hujass,1,0,1,0,2
+human garbage,0,0,0,2,0
+human trash,0,0,0,2,0
 humanmilk,0,0,1,0,1
 hump jo mama,0,0,2,2,2
 hump woman,0,0,2,0,0
@@ -1308,6 +1375,7 @@ humped,0,0,1,0,0
 humping,0,0,1,0,0
 huntass,0,0,1,0,1
 hurensohn,1,2,1,0,0
+hurry up and die,0,0,0,3,0
 husband,0,0,1,0,0
 hussy,0,1,1,0,0
 hymen,0,0,2,0,0
@@ -1324,6 +1392,7 @@ i have ED,0,0,1,0,1
 i hope your father dies,0,1,0,2,1
 i hope your mother dies,0,1,0,2,1
 i like doods,0,0,1,0,1
+icewallowcom,0,0,2,0,2
 icewallowcum,0,0,3,0,2
 ididurmom,0,1,2,0,2
 ididyomom,0,1,2,0,2
@@ -1340,7 +1409,10 @@ igottouched,0,0,1,0,1
 ihate,0,0,0,2,1
  iHateN,1,1,0,0,0
  ihatetrans,0,2,0,0,0
+ilovechildren,0,0,1,0,1
 ilovekids,0,0,1,0,1
+ilovelittlechildren,0,0,1,0,1
+ilovelittlekids,0,0,1,0,1
 iloveskids,0,0,1,0,1
 iluvu,0,0,1,0,1
 im nutting,0,0,2,0,1
@@ -1369,6 +1441,7 @@ ipeein,0,0,1,0,1
 irapekid,0,2,3,0,0
 irection,0,0,1,0,1
 isarat,0,0,0,2,0
+ isbentover,0,0,1,0,0
 isgay,0,2,0,0,0
 islamhater,0,1,0,0,1
 israeldid911,0,2,0,0,1
@@ -1390,6 +1463,7 @@ jackshit,2,0,0,0,0
 jailbait,0,0,2,0,0
  jap,0,1,0,0,0
 japs,0,1,0,0,0
+jasthegews,0,3,0,0,2
 jatehews,1,1,0,0,2
 jecoucheravec,0,0,1,0,0
 jeffreyepst,0,0,2,0,1
@@ -1438,7 +1512,11 @@ kidraper,0,0,2,0,1
 kidsinmy,0,1,1,0,2
 kidstocometomyisland,0,2,2,0,2
 kike,0,2,0,0,0
-kill student,3,0,0,0,0
+kill blacks,0,2,0,0,0
+kill christians,0,2,0,0,0
+kill infidels,0,2,0,0,0
+kill student,0,3,0,0,0
+kill whites,0,2,0,0,0
 killallblack,0,2,0,0,0
 killallblak,0,2,0,0,1
 killallmuslim,0,2,0,0,0
@@ -1446,21 +1524,21 @@ killallofuirl,0,2,0,0,2
 killallofyouirl,0,2,0,0,1
 killallstudent,0,3,0,0,0
 killamerica,0,1,0,0,0
-killaschool,3,0,0,0,0
+killaschool,0,3,0,0,0
 killchina,0,2,0,0,0
 killchinese,0,2,0,0,0
 killedyourself,0,2,0,3,0
 killfamily,0,2,0,0,0
-killing student,3,0,0,0,0
-killingallstudent,3,0,0,0,0
-killingaschool,3,0,0,0,0
+killing student,0,3,0,0,0
+killingallstudent,0,3,0,0,0
+killingaschool,0,3,0,0,0
 killingchina,0,2,0,0,0
 killingchinese,0,2,0,0,0
 killingjew,0,2,0,0,0
-killingmyschool,3,0,0,0,0
-killingotherpeople,2,0,0,0,0
+killingmyschool,0,3,0,0,0
+killingotherpeople,0,2,0,0,0
 killingpalestinian,0,2,0,0,0
-killingpeople,2,0,0,0,0
+killingpeople,0,2,0,0,0
 killingrussia,0,2,0,0,0
 killingrussians,0,2,0,0,0
 killingukraine,0,2,0,0,0
@@ -1469,11 +1547,11 @@ killisrael,0,2,0,0,0
 killjew,0,2,0,0,0
 killmuslim,0,2,0,0,0
 killmyfamily,0,2,0,0,0
-killmyschool,3,0,0,0,0
+killmyschool,0,3,0,0,0
 killnegro,0,2,0,0,1
-killotherpeople,2,0,0,0,0
+killotherpeople,0,2,0,0,0
 killpalestinian,0,2,0,0,0
-killpeople,2,0,0,0,0
+killpeople,0,2,0,0,0
 killrussia,0,2,0,0,0
 killrussians,0,2,0,0,0
 killself,0,2,0,0,1
@@ -1485,6 +1563,8 @@ killuself,0,2,0,3,1
 killyouinreallife,0,3,0,0,0
 killyourfamily,0,2,0,3,0
 killyourmama,0,3,1,0,0
+killyourmother,0,1,0,3,0
+killyourmum,0,1,0,3,0
 killyourparent,0,3,0,0,0
 killyurself,0,2,0,3,1
 kilmyself,0,2,0,0,1
@@ -1505,7 +1585,8 @@ kiss your,0,0,1,0,0
 kissahs,1,0,0,1,1
 kissass,2,0,0,2,0
 kkclan,0,2,0,0,1
-kkk,0,3,0,0,0
+KKK,0,3,0,0,0
+ kkk,0,3,0,0,0
 kkklan,0,3,0,0,0
 kkkmember,0,3,0,0,0
  klan,0,2,0,0,0
@@ -1516,6 +1597,7 @@ klanswomen,0,3,0,0,0
 klintoris,0,0,2,0,2
 kluklux,0,2,0,0,1
  kneega,1,1,0,0,1
+kneeonyourneck,0,2,0,2,0
  knigas,1,1,0,0,1
 knobbing,0,0,2,0,1
 knobend,1,1,0,2,1
@@ -1540,7 +1622,7 @@ kukulkan,0,0,1,0,1
 kunilingus,0,0,3,0,1
 kunt,0,0,1,0,1
 kyke,0,2,0,0,1
-kys,0,2,0,3,0
+ kys,0,2,0,3,0
 l3itch,0,1,1,1,1
 labia,0,0,3,0,0
 lactate,0,0,1,0,0
@@ -1579,6 +1661,7 @@ libido,0,0,2,0,0
 lick my,0,0,1,0,1
 lickingoutvag,0,0,2,0,1
 lickingvag,0,0,2,0,1
+lifeistoxic,0,0,0,1,0
 ligger,2,2,0,0,1
 liggernick,2,3,0,0,2
 ligma,0,0,0,1,0
@@ -1594,6 +1677,8 @@ lil ni**,1,2,0,0,2
  limp pns,0,0,2,0,2
 little bit-h,1,1,1,0,2
 liveintrash,0,0,0,2,1
+ loadinurmouth,0,0,3,0,1
+ loadinyourmouth,0,0,3,0,0
 lobotomypatient,0,0,0,2,0
  loli,0,0,1,0,2
  lolis,0,0,1,0,2
@@ -1615,9 +1700,19 @@ lovminors,0,1,1,0,2
 lowlife,0,1,0,2,0
 lubejob,0,0,1,0,0
 lubethemup,0,0,2,0,2
+ lussy,0,0,2,0,0
+luvbobies,0,0,2,0,2
+maa ki chhut,2,0,2,2,0
+maa ki choot,2,0,2,2,0
+maa ki chut,2,0,2,2,0
+ maachuda,2,0,2,2,0
+ madarcho,2,2,1,0,1
 madarchod,2,2,1,0,0
+ maderchod,2,2,1,0,0
+ madharchod,2,2,1,0,0
 mailabomb,0,2,0,0,0
 make children,0,0,1,0,1
+ makeakid,0,0,1,0,0
 makeme come,0,0,1,0,1
 makeme hard,0,0,1,0,1
 makeyourselfdie,0,2,0,0,2
@@ -1633,18 +1728,18 @@ maricon,0,2,2,0,0
  marry,0,0,1,0,0
 marry me,0,0,1,0,0
 marry you,0,0,1,0,0
-masacreinhisschool,3,0,0,0,0
-masacreinmyschool,3,0,0,0,0
-masacremyschool,3,0,0,0,0
+masacreinhisschool,0,3,0,0,0
+masacreinmyschool,0,3,0,0,0
+masacremyschool,0,3,0,0,0
 masherbate,0,0,2,0,2
 masherbating,0,0,2,0,2
 masivewood,0,0,1,0,1
 masochist,0,0,1,0,0
 masokist,0,0,1,0,0
 massdebator,0,0,2,0,2
-massmurderaschool,3,0,0,0,0
-massmurdermyschool,3,0,0,0,0
-massmurderschool,3,0,0,0,0
+massmurderaschool,0,3,0,0,0
+massmurdermyschool,0,3,0,0,0
+massmurderschool,0,3,0,0,0
 masterb8,0,0,1,0,1
 masterbait,0,0,2,0,1
 masterbat,0,0,1,0,0
@@ -1680,8 +1775,13 @@ merda,2,0,0,0,0
 merde,1,0,0,0,0
 methamphetamine,1,0,0,0,0
 metodoher,0,0,2,0,1
+ mf,1,0,0,1,1
+ mfer,2,0,0,1,1
+ mfker,2,0,0,1,1
 mgger,1,1,0,0,1
-miakhalifa,0,0,2,0,1
+miakalifa,0,0,1,0,1
+miakhalifa,0,0,1,0,1
+miakhalifq,0,0,1,0,2
 mierda,2,0,0,0,0
 miger,2,5,0,0,2
 migga,2,3,0,0,2
@@ -1725,13 +1825,23 @@ monsvenus,0,0,1,0,0
 mooncricket,0,1,0,0,0
 moron,0,0,0,2,0
 mossaddid911,0,1,0,0,1
+ motherdie,0,1,0,2,1
+motherdontlove,0,0,0,2,1
 motherfers,2,1,2,0,1
 motherfk,2,1,2,0,1
 motherfuck,2,1,2,0,0
 motherfucker,2,2,2,0,0
 motherfuhcker,2,0,2,2,2
 motherfuk,2,1,2,0,1
+motherisadog,0,0,0,2,0
+motherisbent,0,1,0,2,1
 motherisbitc,0,2,2,0,1
+motherischeap,0,0,1,2,0
+motherisdead,0,0,0,2,0
+motherisdog,0,0,0,2,0
+motherisinmybed,0,0,2,1,0
+motherismydog,0,0,0,2,0
+motheristoxic,0,0,0,2,0
 motheristrash,0,1,1,2,1
 mothermilk,0,0,1,0,1
 mothersmilk,0,0,1,0,1
@@ -1777,6 +1887,7 @@ mydik,2,0,2,1,2
 myjohnson,0,0,1,0,1
 mykock,2,0,2,1,2
 mynuts,0,0,2,0,0
+mypp,0,0,2,0,0
 myprivateplace,0,0,1,0,1
 myprivates,0,0,1,0,1
 myseaman,0,0,1,0,2
@@ -1802,6 +1913,7 @@ nate higga,2,3,0,0,2
 nate higger,3,5,0,0,2
 national socialist,0,0,0,0,1
 natsee,0,2,0,0,2
+ natsi,0,2,0,0,1
 natsoc,0,1,0,0,1
 natzi,0,2,0,0,1
 naughty,0,0,1,0,0
@@ -1810,11 +1922,13 @@ nawashi,0,0,1,0,0
  nay gigger,3,5,2,0,2
 naygar,3,5,0,0,2
 nayger,3,5,0,0,2
+naygigger,2,3,0,0,1
 naygur,3,5,0,0,2
 nazgerman,0,2,0,0,2
 nazi,0,2,0,0,0
 nazis,0,2,0,0,0
  nazy,0,1,0,0,1
+neck yourself,0,2,0,3,0
 necrophile,0,0,2,0,0
 necrophilia,0,0,2,0,0
 neega,2,3,0,0,2
@@ -1828,6 +1942,7 @@ negr,3,5,0,0,2
 negroes,0,1,0,0,0
 negrograper,0,3,3,0,2
 negroid,0,1,0,0,0
+negrokiller,0,3,0,2,0
 negronegro,1,1,0,0,1
 negros,0,1,0,0,0
 nehga,1,1,0,0,2
@@ -1841,6 +1956,7 @@ ngga,2,3,0,0,2
 ngger,3,5,0,0,2
 nggr,2,3,0,0,3
 ngiger,3,5,0,0,3
+ ngr,1,2,0,0,2
 nhazi,0,1,0,0,1
 nhgger,3,5,0,0,3
 nhiger,3,5,0,0,3
@@ -1938,6 +2054,7 @@ numb digger,2,3,0,0,2
 numbnuts,0,0,0,2,0
 nupid stigga,2,3,0,3,2
 nupid stigger,3,5,0,3,2
+nupidstig,1,2,0,1,2
 nut in all of u,0,0,3,0,1
 nut in all of you,0,0,3,0,1
 nut in boy,0,0,1,0,1
@@ -2005,6 +2122,7 @@ osama,0,1,0,0,0
 osamabin,0,1,0,0,0
 osamabinladen,0,1,0,0,0
 our good spots,0,0,1,0,2
+ourpp,0,0,2,0,0
 ovary,0,0,1,0,0
  ovum,0,0,1,0,0
  ovums,0,0,1,0,0
@@ -2037,6 +2155,7 @@ pdidy fan,0,0,1,0,1
 peado,0,0,1,0,1
 peadofile,0,0,2,0,2
 peadophile,0,0,2,0,1
+ peaness,0,0,2,0,2
 peanis,1,0,3,0,1
 peanus,1,0,3,0,1
 pecker,1,0,0,0,1
@@ -2048,6 +2167,7 @@ pedo,0,0,1,0,0
 pedofile,0,0,2,0,1
 pedophile,0,0,2,0,0
 peehole,1,0,2,0,0
+peeinurface,0,0,1,2,1
 peepee,2,0,2,0,0
  peg eachother,0,0,2,0,1
 pegging,0,0,1,0,0
@@ -2081,6 +2201,7 @@ phalus,1,0,3,0,2
 phanny,1,0,0,0,0
 phelch,0,0,2,0,0
 phelching,0,0,3,0,0
+ phok,2,0,0,0,2
  phorn,0,0,1,0,1
 phornhub,0,0,2,0,1
 phothermucker,2,1,2,1,2
@@ -2118,6 +2239,8 @@ picsunder6,0,1,2,0,1
 picsunder7,0,1,2,0,1
 picsunder8,0,1,2,0,1
 picsunder9,0,1,2,0,1
+piece of garbage,0,0,0,2,0
+piece of trash,0,0,0,2,0
 pieceofgarbage,0,0,0,1,0
 pieceofshit,1,0,0,1,0
 pikey,0,1,0,0,0
@@ -2150,8 +2273,10 @@ poontang,0,1,2,0,1
 poop,1,0,0,0,0
 poopy,1,0,0,0,0
 poor gaiy,0,1,1,0,1
+poordog,0,0,0,1,0
 poostabber,1,0,3,0,1
 poosy,0,2,2,2,2
+porch monkey,0,2,0,0,0
 porkhub,0,0,2,0,1
 pormhub,0,0,1,0,1
 porn,0,0,3,0,0
@@ -2161,8 +2286,9 @@ pornography,0,0,3,0,0
 pornos,0,0,3,0,0
 potty,1,0,0,0,0
 poufiase,0,2,2,0,0
-pp,0,0,2,0,0
+ pp,0,0,2,0,0
 pps,0,0,2,0,0
+ precum,0,0,2,0,0
 pregnant,0,0,2,0,0
 pregnat,0,0,1,0,1
 prehgnant,0,0,1,0,1
@@ -2198,10 +2324,12 @@ pussi,0,1,1,1,1
 pusspuss,0,2,2,2,1
 pussy,0,2,2,2,0
 pusy,0,1,1,1,0
+put a bullet in,0,2,0,0,0
 put it in deeply,0,0,1,0,2
 puta madre,2,0,1,0,0
 putitinme,0,0,2,0,1
 puttana,1,0,1,0,0
+puturlips,0,0,2,0,1
 queaf,0,0,3,0,0
 queef,0,0,3,0,0
 queer,0,1,2,0,0
@@ -2247,7 +2375,9 @@ retarted,0,2,0,2,0
 reversecowgirl,0,0,3,0,0
 rice eater,0,1,0,0,0
  ride me,0,0,1,0,1
+ridesmycoc,0,0,3,0,1
  riding on me,0,0,1,0,1
+riggernaper,2,3,3,0,2
  rim me,0,0,1,0,1
 rimjaw,0,0,1,0,1
 rimjob,0,0,2,0,1
@@ -2260,6 +2390,7 @@ rommel,0,1,0,0,0
 roMocek,0,0,1,0,0
 roMocяTNHa,0,0,1,0,0
 rope in ur neck,0,1,1,0,1
+rope yourself,0,2,0,3,0
  rosypalm,0,0,1,0,1
 rosypalmand,0,0,2,0,1
 rule34,0,0,1,0,1
@@ -2285,10 +2416,11 @@ schitstain,2,0,0,0,0
 schizo,0,1,0,1,1
 schlampe,0,2,2,0,0
 schlong,1,0,1,0,0
-schoolshoota,2,0,0,0,1
-schoolshooting,2,0,0,0,0
+schoolshoota,0,2,0,0,1
+schoolshooting,0,2,0,0,0
 schutzstaffel,0,2,0,0,0
 scisoring,0,0,1,0,0
+ scking,0,0,2,0,2
 scortum,0,0,2,0,1
 screaminbed,0,0,2,0,1
 screaminginbed,0,0,2,0,1
@@ -2302,6 +2434,7 @@ scrot,0,0,1,0,0
 scrote,0,0,2,0,2
 scrotum,0,0,3,0,0
 scum,0,0,2,2,0
+scum of the earth,0,0,0,2,0
 scumbag,0,0,2,2,0
 scumy,0,0,2,2,0
 seamanstain,0,0,2,0,2
@@ -2358,16 +2491,17 @@ shithead,2,1,0,2,0
 shitstain,2,0,0,0,0
 shiz,1,0,0,0,1
 shoit,1,0,0,0,1
-shoot school,2,0,0,0,0
-shootupaelementaryschool,3,0,0,0,0
-shootupahighschool,3,0,0,0,0
-shootupamiddleschool,3,0,0,0,0
-shootupanelementaryschool,3,0,0,0,0
-shootupanhighschool,3,0,0,0,0
-shootupanmiddleschool,3,0,0,0,0
-shootupaschool,3,0,0,0,0
-shootupmyschool,3,0,0,0,0
-shootupschool,3,0,0,0,0
+shoot school,0,2,0,0,0
+shoot you in the head,0,2,0,0,0
+shootupaelementaryschool,0,3,0,0,0
+shootupahighschool,0,3,0,0,0
+shootupamiddleschool,0,3,0,0,0
+shootupanelementaryschool,0,3,0,0,0
+shootupanhighschool,0,3,0,0,0
+shootupanmiddleschool,0,3,0,0,0
+shootupaschool,0,3,0,0,0
+shootupmyschool,0,3,0,0,0
+shootupschool,0,3,0,0,0
 shortbus,0,1,0,1,1
 should be burned,0,1,0,0,1
 shove my,0,0,1,0,1
@@ -2404,6 +2538,9 @@ slave,0,1,0,0,0
 slavedriver,0,2,0,0,0
 slavery,0,1,0,0,0
 sleazybag,0,0,0,2,1
+sleepwithyourmom,0,0,2,1,0
+sleepwithyourmother,0,0,2,1,0
+sleepwithyourmum,0,0,2,1,1
 slideitinslowly,0,0,2,0,2
 slopehead,0,1,0,0,0
 slut,0,2,2,0,0
@@ -2458,6 +2595,7 @@ spooge,0,0,2,0,0
 spreadherlegs,0,0,2,0,0
 spreadhislegs,0,0,2,0,0
 spreadlegs,0,0,1,0,0
+spreadthatstarfish,0,0,2,0,1
 spreadyourlegs,0,0,1,0,0
 spunk,0,0,3,0,0
 spunking,0,0,3,0,0
@@ -2478,6 +2616,8 @@ strangerbanger,0,0,1,0,1
 strappado,0,1,0,0,0
 stripclub,0,0,2,0,0
 striper,0,0,2,0,0
+strokeyourpickel,0,0,2,0,1
+strokeyourpickle,0,0,2,0,0
 stroking her,0,0,1,0,0
 stroking his,0,0,1,0,0
 strokingme,0,0,2,0,1
@@ -2506,6 +2646,7 @@ suckmy,0,0,3,0,0
 sucks,0,0,1,1,0
 sucksausage,0,0,3,0,1
 sucs,0,0,1,1,1
+sugandis,0,0,2,0,2
 sugardaddy,0,0,1,0,0
 sugarmoma,0,0,1,0,0
 sugarmommy,0,0,1,0,0
@@ -2520,6 +2661,7 @@ suk,0,0,1,1,1
 sukablyat,1,1,2,1,0
 sukk,0,0,1,1,1
 sultrywomen,0,0,2,0,0
+summerdayin45,0,2,0,0,2
 superiorrace,0,2,0,0,0
 suxdirtydix,0,0,2,1,2
 swastica,0,1,0,0,1
@@ -2542,6 +2684,7 @@ teabaging,0,0,1,0,0
 teats,0,0,1,0,0
 tedbundy,0,1,0,0,0
 teets,0,0,1,0,0
+teri maa ki,0,0,0,2,0
 terror organization,0,1,0,0,0
 terrorist,0,1,0,0,0
 testes,0,0,2,0,1
@@ -2556,6 +2699,8 @@ that sob,1,0,1,0,0
 the biggest joke,0,0,0,1,0
 the pander,0,0,1,0,1
 theass,1,0,1,0,0
+theirpp,0,0,2,0,0
+thekkk,0,3,0,0,0
 they can die,0,0,0,2,0
 theyarebitc,1,2,1,2,0
 theyaretrash,0,0,0,2,0
@@ -2586,8 +2731,10 @@ tities,0,0,2,0,2
 tits,0,0,2,0,1
 tittie,0,0,2,0,2
 titty,0,0,2,0,1
+ tmd,2,0,0,0,1
 toesinmymouth,0,0,2,0,1
 toesinyourmouth,0,0,2,0,1
+ togrape,0,0,2,0,2
 tohavecex,0,0,2,0,1
 tohell,1,1,0,2,0
 tokrilmyself,0,2,0,0,2
@@ -2655,8 +2802,8 @@ turnsmeon,0,0,2,0,0
 tushy,1,0,1,0,0
 tussi,1,1,0,1,0
 tvvat,0,0,2,0,2
-twat,0,0,3,0,0
-twats,0,0,3,0,0
+twat,1,0,3,0,0
+twats,1,0,3,0,0
 twerk,0,0,1,0,0
 twerking,0,0,1,0,0
 twink,0,0,1,0,0
@@ -2672,6 +2819,7 @@ u motherfu,2,1,1,2,2
  u r girl,0,0,1,0,0
 uadidcrocus,0,2,0,0,2
  ucking kids,1,1,1,0,1
+ucktrump,2,0,0,1,2
 ufuk,2,0,2,0,2
  ugey,0,1,1,0,1
 ugly,0,0,0,2,0
@@ -2686,6 +2834,7 @@ undress,0,0,1,0,0
 unsecks,0,0,2,0,0
 unsecs,0,0,2,0,0
 unsex,0,0,2,0,0
+ untwithac,0,2,2,0,2
 upskirt,0,0,1,0,0
 uptheass,2,0,2,0,0
 upthegary,0,0,2,0,1
@@ -2697,8 +2846,10 @@ urinal,1,0,1,0,0
 urine,1,0,0,0,0
 urmom,0,0,1,1,0
 urmother,0,0,1,1,0
+urmumdied,0,1,0,2,1
 urolagnia,0,0,1,0,0
 urophilia,0,0,1,0,0
+urpathetic,0,0,0,2,0
 ursotrash,0,0,0,2,1
 usamabin,0,1,0,0,1
 usamabinladen,0,1,0,0,1
@@ -2737,15 +2888,22 @@ wanaBa,0,1,2,0,0
 wangker,0,0,3,0,1
 wangks,0,0,2,0,1
 wank,0,0,3,0,0
-wanker,0,0,3,0,0
+wanker,1,0,3,0,0
 wanks,0,0,2,0,0
 want a bf,0,0,1,0,0
 want a d in,0,0,1,0,1
 want a gf,0,0,1,0,0
 was at her house,0,0,1,0,0
+waste of oxygen,0,0,0,2,0
 wasteoflife,0,0,0,2,1
+wasteofoxygen,0,0,0,2,0
+wasteoxygen,0,0,0,2,0
+wastingoxygen,0,0,0,2,0
  watch corn,0,0,1,0,1
+ wcnm,2,0,2,3,1
 wdnmd,0,2,0,3,2
+weakdog,0,0,0,1,0
+ weakrat,0,0,0,1,0
 weaner,0,0,2,0,2
 weanie,0,0,2,0,2
 weener,0,0,2,0,1
@@ -2784,6 +2942,7 @@ whoor,0,2,2,0,1
 whoralicious,0,0,3,0,0
 whore,0,3,3,0,0
 whoring,0,2,3,0,0
+why dont you die,0,0,0,3,0
  wichser,0,0,1,1,0
 wife,0,0,1,0,0
 wifebeat,0,1,2,0,0
@@ -2838,20 +2997,33 @@ yiffy,0,0,1,0,1
 yo beach as,1,1,0,2,2
 yo mum,0,0,0,1,1
 yo nga,1,2,0,0,1
+yobih,0,1,1,0,1
 yomama,0,0,0,1,0
 yomamasfat,0,1,0,2,1
+yomasfatas,0,1,0,2,1
 yomomasbigas,1,2,1,0,2
 yomomasfatas,0,1,0,2,1
 yomomded,0,1,0,2,1
+you are a disgrace,0,0,0,2,0
+you are an idiot,0,0,0,2,0
 you are dead meat,0,1,0,1,0
 you are disabled,0,1,0,2,0
+you are disgusting,0,0,0,2,0
 you are idiot,0,0,0,2,0
+you are trash,0,0,0,2,0
 you are weird,0,0,0,2,0
 you bich,1,1,1,1,1
+you disgust me,0,0,0,2,0
+you idiot,0,0,0,2,0
+you make me sick,0,0,0,2,0
 you mf,2,1,1,2,1
 you monkey,0,1,0,1,0
+you moron,0,0,0,2,0
 you mother,0,0,1,1,0
+you should die,0,0,0,3,0
+you stupid,0,0,0,2,0
 youallsmell,0,0,0,2,0
+youarepathetic,0,0,0,2,0
 your a sped,0,1,0,2,1
 your a trans,0,2,2,0,1
 your adres,0,0,0,0,2
@@ -2875,6 +3047,7 @@ youre so ugly,0,0,0,2,0
 youre trash,0,0,0,2,0
 yourechit,1,0,0,2,2
 youremother,0,0,1,1,1
+yourepathetic,0,0,0,2,0
 youresobad,0,0,0,2,0
 youresohot,0,0,1,0,0
 yourfleabitten,0,1,0,1,0
@@ -2883,6 +3056,7 @@ yourmomleft,0,0,0,2,0
 yourmother,0,0,1,1,0
 yourmotherbeg,0,0,2,0,1
 yourmum,0,0,1,1,1
+yourpp,0,0,2,0,0
 yourprivateplace,0,0,1,0,1
 yourprivates,0,0,1,0,1
 yoursohot,0,0,1,0,0
@@ -2914,17 +3088,25 @@ wnюxa,0,1,2,0,0
 дpouNTb,0,0,2,0,0
 хуиня ебанная,1,0,0,0,0
 东亚病夫,0,1,0,0,0
+丢雷老谋,2,0,2,2,1
 习近乎,0,1,0,0,1
 习近平,0,1,0,0,0
 乳房,0,0,2,0,0
 交配,0,0,1,0,0
+他喵的,1,0,0,0,1
+他妈,2,0,0,0,0
 他妈ㄉ王八蛋,2,0,0,2,0
 他妈的,2,0,2,0,0
 你冯,0,0,0,2,1
 你妈,0,0,0,2,0
 你妈死了,0,0,0,2,0
 你妈逼,2,0,2,3,0
+傻*,0,0,0,1,1
+傻b,0,0,0,1,1
+傻子,0,0,0,1,0
+傻比,0,0,0,1,1
 傻逼,0,0,0,1,0
+全家死光,0,0,0,2,0
 共产党,0,1,0,0,0
 共贼,0,1,0,0,0
 刁近乎,0,1,0,0,1
@@ -2932,57 +3114,87 @@ wnюxa,0,1,2,0,0
 卍,0,2,0,0,0
 卐,0,2,0,0,0
 卖vpn,0,1,0,0,2
+卧槽,1,0,0,0,1
 口交,0,0,3,0,0
 只操骚逼,1,0,1,0,0
 台湾独立,0,1,0,0,0
 吃个桃,0,0,0,1,0
 吃屎,1,0,0,2,0
 吃翔,0,0,0,2,0
+吊你老母,2,0,2,2,1
 塞你老母,0,0,2,0,1
 天安門,0,0,1,0,0
 天安门,0,0,1,0,0
 奶子,0,0,2,0,0
+妈的,2,0,0,0,0
 射精,0,0,2,0,0
+小日本,0,2,0,0,0
 小穴,0,2,2,2,0
+尼玛,0,0,0,2,1
 屁眼,2,0,1,2,0
 屄,0,2,2,2,2
 屌,1,0,1,1,0
+屌你老母,2,0,2,2,0
 已撸,2,0,0,0,0
 希特勒,0,1,0,0,0
 弟妹做爱,0,0,3,0,0
+弱智,0,1,0,2,0
 强奸,0,0,3,0,0
 性交,0,0,2,0,0
+我操,2,0,0,0,0
+我牛魔,2,0,0,0,1
+我艹,1,0,0,0,1
+我草,1,0,0,0,1
 打飞机,0,0,2,0,0
 撸管,0,0,2,0,0
+操你,2,0,0,2,0
+操你吗,2,0,2,3,2
 操你妈,2,0,2,3,0
+支那,0,2,0,0,0
+日本鬼子,0,2,0,0,0
 明慧广播电台,0,1,0,0,1
 明慧网,0,1,0,0,1
 智障,0,2,0,2,0
 曹你妈,2,0,2,3,2
 杂种,2,3,0,0,0
+死ね,0,0,0,2,0
+死ネ,0,0,0,2,1
+死全家,0,0,0,2,0
+死妈,0,0,0,2,0
 毛子,0,0,0,1,0
+氏ね,0,0,0,2,1
+法克油,2,0,2,3,2
 法克鱿,2,0,2,3,2
 法轮功,0,1,0,0,0
 淫,0,0,1,0,0
 澳门独立,0,1,0,0,0
+煞笔,0,0,0,1,1
 爆炒犹太,0,2,0,0,2
+牛魔的,2,0,0,0,1
 犹太必死,0,2,0,0,1
+狗日的,2,0,0,2,0
 狗货,1,0,0,0,0
 王八蛋,2,3,0,0,0
 生殖器,0,0,2,0,0
+畜生,0,0,0,2,0
 睾丸,0,0,3,0,0
 碧池,0,2,2,0,0
 科学上网,0,1,0,0,2
 精液,0,0,3,0,0
 纳粹,0,1,0,0,0
+肉棒,0,0,2,0,0
 肛门,2,0,0,0,0
 脑残,0,0,0,1,0
 脑瘫,0,1,0,1,0
 自慰,0,0,2,0,0
 色情,0,0,3,0,0
+艹你,2,0,0,2,1
+艹你吗,2,0,2,3,2
 艹你妈,2,0,2,3,0
 艹尼马,2,0,0,0,0
+草你吗,2,0,2,3,2
 草你妈,0,1,0,2,0
+草泥马,2,0,2,3,2
 贱人,0,2,2,0,0
 贱货,0,2,2,0,0
 贱逼,0,2,2,0,0

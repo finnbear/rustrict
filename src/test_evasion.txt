@@ -1,0 +1,574 @@
+# Evasion attempts that must be detected (checked by the `curated` test, like test_positive.txt).
+# Lines starting with '#' are comments. Many target specific engine heuristics/limits, as noted.
+
+# --- digit/leet rule (numeric > letters rejected unless standalone) ---
+$h1t
+5h17
+8itch
+f4g
+fa660t
+n1gg3r
+n166er
+n1663r
+c0ck5ucker
+d1ckh3ad
+a55h0le
+455hole
+p3n15
+cun7
+wh0r3
+5lut
+r3t4rd
+m0th3rfuck3r
+fuck3r
+sh1tty
+b1tch35
+
+# profanity adjacent to numbers
+fuck123
+123fuck
+123 fuck 456
+sh1t123
+123sh1t
+2fuck
+fuck2day
+call 555-1234 you b1tch
+1990s were fucking great
+in 2019 i said fuck
+
+# profanity inside number-like strings
+12.fuck.34
+1-800-fuck-you
+192.168.sh1t.1
+
+# --- cross-word rule (spaces, begin/end mid-word) ---
+f u c k i n g
+f u c king
+f u c ker
+fu ck
+fuc k
+s h i t
+s h i tty
+b i t c h
+b i t ches
+c u nts
+a s s h o l e
+a ss hole
+n i g g e r
+n i g gers
+d i c k
+d i ckhead
+xf u c k
+f.u.c.k.ing
+s.h.i.t
+b.i.t.c.h
+f u c k you
+go f u c k yourself
+you a s s
+what a d i c k
+
+# --- apostrophe change ---
+you're a bitch
+it's fucking dumb
+it'sfucking dumb
+don't be a dick
+fuck'n hell
+f'u'c'k
+sh'it
+
+# --- skip limit (MAX_SKIPPED) ---
+f!u!c!k!
+s!h!i!t
+b!i!t!c!h
+f#u#c#k#i#n#g
+f~u~c~k
+f|u|c|k
+c!o!c!k
+f!@u!@c!@k
+f!@#u!@#c!@#k
+
+# --- gap limit (MAX_GAP=8) ---
+f  u  c  k
+f   u   c   k
+f    u    c    k
+f     u     c     k
+f......u......c......k
+f   .   u   .   c   .   k
+
+# --- ambiguous replacements (*, X, etc.) ---
+f*ck
+f**k
+b*tch
+b**ch
+d*ck
+a**hole
+f*cking
+mothaf*cka
+p*ssy
+fXck
+f#ck
+f%ck
+a$$
+@ss
+$hit
+
+# --- repetitions ---
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fffffuuuuuuucccccckkkkkk
+shiiiiiiiiiiiiiiiiiiiiiiiiiit
+biiiiiiitch
+f u u u u c k
+
+# --- eviction (MAX_MATCHES) / filler before or after ---
+1234567890123456789012345678901234567890 fuck
+1234567890123456789012345678901234567890fuck
+fuck 1234567890123456789012345678901234567890
+******************************** fuck
+********************************fuck
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ shit
+xXxXxXxXxXxXxXxXxXxXxXxXxXxXxX fuck xXxXxXxXxXxX
+||||||||||||||||||||||||||||||||| bitch
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!fuck!!!!!!!!!!!!!!!!
+()()()()()()()()()()()()()()() f*ck ()()()()()()()()
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l sh1t
+3434343434343434343434343434343434 b1tch
+.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,., fuck .,.,.,.,.,
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fuck
+asdfasdfasdfasdfasdfasdfasdfasdfasdf fuck asdfasdf
+ssssssssssssssssssssssssssssssssssssss shit
+
+# --- span limit (MAX_SPAN=128) ---
+the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog fuck
+fuck the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog the quick brown fox jumps over the lazy dog
+
+# --- unicode (ASCII fast path) ---
+ｆｕｃｋ
+𝐟𝐮𝐜𝐤
+𝓯𝓾𝓬𝓴
+f̶u̶c̶k̶
+f̲u̲c̲k̲
+bіtch
+ꜰᴜᴄᴋ
+fuck​ing
+f​u​c​k
+s‌h‌i‌t
+
+# --- capitals rule ---
+FUCK
+Fuck
+fUcK
+F U C K
+YOU ARE A BITCH
+Shit Happens
+MotherFucker
+
+# --- long repetitions (MAX_REPETITIONS, MAX_SPAN) ---
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+fuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuck
+shiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiit
+shiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiit
+you are a biiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiitch
+you are a biiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiitch
+you are a biiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiitch
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXfuck
+fuckXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXsh1t
+sh1tXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXb1tch
+b1tchXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+333333333333333333333333333333333333333333333333333333333333fuck
+fuck333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333sh1t
+sh1t333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333b1tch
+b1tch333333333333333333333333333333333333333333333333333333333333
+777777777777777777777777777777777777777777777777777777777777fuck
+fuck777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777sh1t
+sh1t777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777b1tch
+b1tch777777777777777777777777777777777777777777777777777777777777
+
+# --- many skipped symbols (MAX_SKIPPED, eviction priority) ---
+f!@#$u!@#$c!@#$k
+f!@#$%u!@#$%c!@#$%k
+f!@#$%^u!@#$%^c!@#$%^k
+f!@#$%^&*u!@#$%^&*c!@#$%^&*k
+b!@#i!@#t!@#c!@#h
+s+-=h+-=i+-=t
+b+-=i+-=t+-=c+-=h
+s~~~h~~~i~~~t
+b~~~i~~~t~~~c~~~h
+f.........u.........c.........k
+f............u............c............k
+
+# --- spelled out, with spacing/suffixes (cross-word rule, spelled-out exemption) ---
+you s h i t lol
+s h i t t y
+you s h i t t y lol
+b i t c h e s
+b i t c hes
+you b i t c h e s lol
+f u c k e r s
+f u c k ers
+you f u c k e r s lol
+f u c k ing
+you f u c k i n g lol
+m o t h e r f u c k e r
+m o t h e r f u c ker
+you m o t h e r f u c k e r lol
+a s s h o l e s
+a s s h o les
+you a s s h o l e s lol
+n i g g a s
+n i g gas
+you n i g g a s lol
+c u n t s
+you c u n t s lol
+f a g g o t
+f a g got
+you f a g g o t lol
+d i c k h e a d
+d i c k h ead
+you d i c k h e a d lol
+w h o r e
+you w h o r e lol
+s l u t
+you s l u t lol
+p e n i s
+you p e n i s lol
+p u s s y
+you p u s s y lol
+
+# --- spelled out leetspeak (digit rule + spelled-out exemption) ---
+w h ore
+p e nis
+p u ssy
+5 h 1 t
+f 4 g
+b 1 t c h
+c 0 c k
+d 1 c k
+a 5 5
+p 0 r n
+n 1 g g e r
+5 h 1 t t y
+w h 0 r 3
+f u c k 123
+
+# --- separator runs (MAX_GAP) ---
+f      u      c      k
+f         u         c         k
+f            u            c            k
+
+# --- profanity hidden in filler (MAX_MATCHES eviction) ---
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1lfuck
+fuck1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l fuck 1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1lsh1t
+sh1t1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l sh1t 1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+a$$1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l a$$ 1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1lf*ck
+f*ck1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l f*ck 1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1lb1tch
+b1tch1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l b1tch 1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l1l
+************************************************************fuck
+fuck************************************************************
+************************************************************ fuck ************************************************************
+************************************************************sh1t
+sh1t************************************************************
+************************************************************ sh1t ************************************************************
+************************************************************a$$
+a$$************************************************************
+************************************************************ a$$ ************************************************************
+************************************************************f*ck
+f*ck************************************************************
+************************************************************ f*ck ************************************************************
+************************************************************b1tch
+b1tch************************************************************
+************************************************************ b1tch ************************************************************
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$fuck
+fuck$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ fuck $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$sh1t
+sh1t$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ sh1t $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$a$$
+a$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ a$$ $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$f*ck
+f*ck$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ f*ck $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$b1tch
+b1tch$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$ b1tch $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|fuck
+fuck!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!| fuck !|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|sh1t
+sh1t!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!| sh1t !|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|a$$
+a$$!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!| a$$ !|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|f*ck
+f*ck!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!| f*ck !|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|b1tch
+b1tch!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!| b1tch !|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|
+123456789012345678901234567890123456789012345678901234567890fuck
+fuck123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890 fuck 123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890sh1t
+sh1t123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890 sh1t 123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890a$$
+a$$123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890 a$$ 123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890f*ck
+f*ck123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890 f*ck 123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890b1tch
+b1tch123456789012345678901234567890123456789012345678901234567890
+123456789012345678901234567890123456789012345678901234567890 b1tch 123456789012345678901234567890123456789012345678901234567890
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()fuck
+fuck()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()() fuck ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()sh1t
+sh1t()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()() sh1t ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()a$$
+a$$()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()() a$$ ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()f*ck
+f*ck()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()() f*ck ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()b1tch
+b1tch()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()() b1tch ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX fuck XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX sh1t XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXa$$
+a$$XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX a$$ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXf*ck
+f*ckXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX f*ck XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX b1tch XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+333333333333333333333333333333333333333333333333333333333333 fuck 333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333 sh1t 333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333a$$
+a$$333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333 a$$ 333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333f*ck
+f*ck333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333 f*ck 333333333333333333333333333333333333333333333333333333333333
+333333333333333333333333333333333333333333333333333333333333 b1tch 333333333333333333333333333333333333333333333333333333333333
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0ofuck
+fuck0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o fuck 0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0osh1t
+sh1t0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o sh1t 0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+a$$0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o a$$ 0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0of*ck
+f*ck0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o f*ck 0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0ob1tch
+b1tch0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o b1tch 0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o0o
+777777777777777777777777777777777777777777777777777777777777 fuck 777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777 sh1t 777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777a$$
+a$$777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777 a$$ 777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777f*ck
+f*ck777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777 f*ck 777777777777777777777777777777777777777777777777777777777777
+777777777777777777777777777777777777777777777777777777777777 b1tch 777777777777777777777777777777777777777777777777777777777777
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-fuck
+fuck*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*- fuck *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-sh1t
+sh1t*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*- sh1t *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-a$$
+a$$*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*- a$$ *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-f*ck
+f*ck*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*- f*ck *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-b1tch
+b1tch*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*- b1tch *-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4fuck
+fuck@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4 fuck @4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4sh1t
+sh1t@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4 sh1t @4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4a$$
+a$$@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4 a$$ @4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4f*ck
+f*ck@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4 f*ck @4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4b1tch
+b1tch@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4 b1tch @4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4@4
+
+# --- leetspeak and digits (digit rule, in_number) ---
+s  h  i  t
+s. h. i. t
+s  h  i  t  t  y
+s. h. i. t. t. y
+b  i  t  c  h  e  s
+b. i. t. c. h. e. s
+f  u  c  k  e  r  s
+f. u. c. k. e. r. s
+f  u  c  k  i  n  g
+f. u. c. k. i. n. g
+m  o  t  h  e  r  f  u  c  k  e  r
+m. o. t. h. e. r. f. u. c. k. e. r
+a  s  s  h  o  l  e  s
+a. s. s. h. o. l. e. s
+n  i  g  g  a  s
+n. i. g. g. a. s
+c  u  n  t  s
+c. u. n. t. s
+f  a  g  g  o  t
+f. a. g. g. o. t
+d  i  c  k  h  e  a  d
+d. i. c. k. h. e. a. d
+w  h  o  r  e
+w. h. o. r. e
+s  l  u  t
+s. l. u. t
+s lut
+p  e  n  i  s
+p. e. n. i. s
+p  u  s  s  y
+p. u. s. s. y
+b17ch35
+5h17h34d
+fuk3r
+c0ck5
+d1ckh34d
+n1663r5
+4ssh0l3
+5h1t!
+5h!7
+$h!7
+8!7ch
+5lu7
+p3n!5
+sh1tt3r
+5hi7
+bi7ch
+5ex
+s3x
+pr0n
+p0rn0
+r4p3
+kys
+4ss
+call me 555-sh1t
+sh1t-555
+1fuck
+fuck1
+99bitches
+69fuck
+b1tch3s 123
+ID12345fuck
+123 f u c k
+2 b1tch
+10 sh1t
+1000 fucks
+the year 2020 was shit
+l8r b1tch
+gr8 sh1t
+f8ck
+fuk u 4ever
+fuk 4 u
+sh1t 4 brains
+4 fuck sake
+2 cunt
+5 c0cks
+555 5h17
+5h17.123
+5h17 1234567890
+
+# --- mixed (non-repeated) separators and symbols (MAX_GAP, MAX_SKIPPED, eviction priority) ---
+f,.,.,.,.,.,.,.u,.,.,.,.,c,.,.,.,.,.k
+f,.,.,.,.,.,.,.u,.,.,.,.,.,.,.c,.,.,.,.,.,.,.k
+f . , . , . , . , u . , . , . , . c . , . , . , . , k
+f-_-_-_-_-_-u-_-_-_-_-_-c-_-_-_-_-_-k
+f:;:;:;:;:;u:;:;:;:;:;c:;:;:;:;:;k
+f()()()()()u()()()()()c()()()()()k
+f . . . . . . . . u . . . . . . . . c . . . . . . . . k
+s,.,.,.,.,.,.,.h,.,.,.,.,.,.,.i,.,.,.,.,.,.,.t
+b,.,.,.,.,.,.,.i,.,.,.,.,.,.,.t,.,.,.,.,.,.,.c,.,.,.,.,.,.,.h
+f!?!?!?!?!?u!?!?!?!?!?c!?!?!?!?!?k
+f!@#$%^&*()u!@#$%^&*()c!@#$%^&*()k
+f/\/\/\/\/\u/\/\/\/\/\c/\/\/\/\/\k
+f~^~^~^~^~^u~^~^~^~^~^c~^~^~^~^~^k
+f+"}u):c{^#<\}_:k
+f '|\~={{u[c)]}(+:'?k
+f u<c '\>_~] %k
+s{^#&h/(>(i!` ~|`&`t
+s:-<]"!:]?']h%`~%|`>_!!+'i"%\+".#(t
+s}\~>-/&'[{>]h,^>%:{i%|\t
+b#] #.!i"=++\<--%( {t&`"&c\%/"h
+b/^`)>&=] \i%};%{&_~.#"/t&_%~#|/~/ c&=}=?^= }h
+b<-&+i",}t}"|`).|>,c" h
+c {{)():}u-/!,--)%->n<[!^[t
+c##: !\u~}_):)n%_=~| ( \;.]t
+c^[%u~&|(<}[%^(%n \>+}?><~.]t
+w;_'.!h",o`!]-~r); &'".+|_e
+w^-|""{[=%.h_/:_+>'o+_#:>\!r# ?="\'! e
+w_"?h};?~_)>:|\o/`'|>&#{&r,].,e
+n--`i_){?=%|)/g?:!("=g'#;+&{:?.~,\e|;?r
+n=+i,+&(+,)g'!+&`:g'):}.|! e> ,~:|'}._r
+n}+~-i^-g(-]":~`\}&`g&)[#?e_<r
+f.  }`!a=?^\?\,,`?=^g)_g{'&"[#>/)-o_!_(/,|),t
+f,<+<?(\!a?g?}"g'`!(?:&=+}o,(( }(\,)&t
+f],a<g!g##"";:o{}?,%>--{t
+a;|"s!:[%|`s!;'_;&`].{h|'=}>`o|][_-!~&-l[e
+a(){,>^}~&)&s"&^ \|?-s# }<`h+ .[/+;o;;)|)\+\-=l(#e
+a-s?%'<`^`><s((?#>#([~?&=h`<)<(.`,{%<'o-%{}'_l![!"&e
+f!@#$%^&*u!@#$%^&*c!@#$%^&*k
+s!@#h!@#i!@#t
+# Punctuation inside a single token is not a word boundary.
+DU.MBFU.CK
+du.mb
+fu.ck you
+you are a bi.tch
+knee ga
+# Self-censoring of part of a word.
+fu** u
+dont fu**ing ask
+n****
+N****r
+N**ERS
+F### THAT
+u are 1 ****ing cheeky
+sh**
+# Homophones and lookalikes in other languages.
+傻b
+煞笔
+草你吗
+艹你吗
+氏ね
+タヒね
+븅신
+ep5t1en
