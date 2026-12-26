@@ -11,10 +11,10 @@ use std::sync::Mutex;
 use walkdir::WalkDir;
 
 /// Output file has the following format:
-///  - One byte storing the length in 10ths of an `m` of all omitted characters.
-///  - For each character (sorted by character)
-///     - Character in UTF-8
-///     - Length in 10ths of an `m` as a byte
+///  - For each character whose length differs from that of the previous character, and the first
+///    (sorted by character), a little-endian `u32`:
+///     - Upper 24 bits store the character
+///     - Lower 8 bits store the length in 10ths of an `m`
 fn main() {
     let fonts: Vec<Font> = WalkDir::new("./src/ttf")
         .into_iter()
@@ -88,18 +88,9 @@ fn main() {
 
     output.tab.sort_by_key(|&(c, _)| c);
 
-    let mut mode = 0;
-    let mut mode_n = 0;
     for (i, &n) in output.histogram.iter().enumerate() {
-        let i = i as u8;
         println!("{}, {}", i, n);
-        if n > mode_n {
-            mode = i;
-            mode_n = n;
-        }
     }
-
-    println!("Mode: {}", mode);
 
     let output_file = OpenOptions::new()
         .create(true)
@@ -109,19 +100,16 @@ fn main() {
         .unwrap();
     let mut buffered = BufWriter::new(output_file);
 
-    buffered.write_all(&[mode]).unwrap();
-
+    let mut previous = None;
     for (c, max_width) in output.tab {
-        if max_width == mode {
-            continue;
-        }
-        let mut tmp = [0u8; 4];
-        let s = c.encode_utf8(&mut tmp);
-        buffered.write_all(s.as_bytes()).unwrap();
-        buffered.write_all(&[max_width]).unwrap();
-
         if max_width > 60 {
             println!("character '{}' has width {}", c, max_width);
+        }
+
+        if previous != Some(max_width) {
+            previous = Some(max_width);
+            let change = (c as u32) << 8 | max_width as u32;
+            buffered.write_all(&change.to_le_bytes()).unwrap();
         }
     }
 

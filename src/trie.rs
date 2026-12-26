@@ -157,8 +157,6 @@ pub(crate) struct Node {
     first_child: u32,
     /// Number of children.
     num_children: u32,
-    /// Number of (contiguous) nodes reserved for children, at least `num_children`.
-    capacity: u32,
     pub word: bool,
     /// word contains space.
     pub contains_space: bool,
@@ -173,12 +171,18 @@ pub(crate) struct Node {
     /// at such nodes may skip a missing character (see
     /// [`Match::deletions`](crate::mtch::Match::deletions)).
     pub deletable: bool,
+    /// Whether the number of (contiguous) nodes reserved for children is `num_children` rounded up to
+    /// a power of two, as opposed to exactly `num_children`.
+    spare: bool,
     /// Hash of the characters from the root to self (see [`Node::extend_path`]), which (unlike
     /// the address of the node) deterministically identifies the node.
     pub path: u64,
     #[cfg(feature = "trace")]
     pub trace: String,
 }
+
+#[cfg(not(feature = "trace"))]
+const _: () = assert!(std::mem::size_of::<Node>() == 32);
 
 impl Node {
     fn new(
@@ -191,7 +195,6 @@ impl Node {
         Self {
             first_child: NONE,
             num_children: 0,
-            capacity: 0,
             word: false,
             contains_space: false,
             typ: Type::NONE,
@@ -199,6 +202,7 @@ impl Node {
             last,
             uniform,
             deletable: false,
+            spare: false,
             path,
             #[cfg(feature = "trace")]
             trace: trace.to_owned(),
@@ -437,12 +441,12 @@ impl Trie {
         let depth = node.depth.saturating_add(1);
         let uniform = node.child_is_uniform(c);
         let path = Node::extend_path(node.path, c);
-        let (len, capacity) = (node.num_children, node.capacity);
-        if len == capacity {
+        let len = node.num_children;
+        if !node.spare || len.is_power_of_two() {
             // Move the children to the end, with room to grow. The old space is wasted, which
             // is fine for the (rare) case of modification after construction (the trie is
             // compacted after construction).
-            let new_capacity = (capacity * 2).max(1);
+            let new_capacity = (len + 1).next_power_of_two();
             let new_start = u32::try_from(self.nodes.len()).expect("too many trie nodes");
             for j in range.clone() {
                 self.push(self.nodes[j].clone());
@@ -452,7 +456,7 @@ impl Trie {
             }
             let node = &mut self.nodes[parent as usize];
             node.first_child = new_start;
-            node.capacity = new_capacity;
+            node.spare = true;
         }
         let node = &mut self.nodes[parent as usize];
         node.num_children += 1;
@@ -519,13 +523,15 @@ impl Trie {
             };
             let node: &mut Node = &mut nodes[i];
             node.first_child = first_child;
-            node.capacity = node.num_children;
+            node.spare = false;
             for j in range {
                 nodes.push(self.nodes[j].clone());
                 old.push(j);
             }
             i += 1;
         }
+        // The capacity included the wasted space.
+        nodes.shrink_to_fit();
         self.nodes = nodes;
         self.update_all_hot();
     }
@@ -622,7 +628,6 @@ mod serde_impl {
             Node {
                 first_child: super::NONE,
                 num_children: 0,
-                capacity: 0,
                 word: self.word,
                 contains_space: self.contains_space,
                 typ: self.typ,
@@ -630,6 +635,7 @@ mod serde_impl {
                 last: self.last,
                 uniform,
                 deletable: false, // see below.
+                spare: false,
                 path,
                 #[cfg(feature = "trace")]
                 trace: self.trace.clone(),
@@ -664,7 +670,6 @@ mod serde_impl {
                 let parent = node.clone();
                 node.first_child = first_child;
                 node.num_children = n;
-                node.capacity = n;
                 for (c, child) in children {
                     let mut node =
                         child.to_node(parent.child_is_uniform(c), Node::extend_path(path, c));
