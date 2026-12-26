@@ -1,4 +1,4 @@
-use crate::censor::{CharInfo, CharProps};
+use crate::censor::{CharInfo, CharProps, CharSummary};
 use crate::feature_cell::FeatureCell;
 use crate::Map;
 use arrayvec::ArrayString;
@@ -31,6 +31,8 @@ pub struct Replacements {
     map: Map<char, ArrayString<12>>,
     /// Precomputed [`CharInfo`] for each ASCII character (derived from `map`).
     ascii: Box<[CharInfo; 128]>,
+    /// Precomputed [`CharSummary`] for each ASCII character (derived from `map`).
+    ascii_summaries: Box<[CharSummary; 128]>,
 }
 
 #[cfg(feature = "serde")]
@@ -68,13 +70,23 @@ impl Replacements {
             let c = char::from(i as u8);
             CharInfo::new(c, CharProps::of(c), map.get(&c))
         }));
-        Self { map, ascii }
+        let ascii_summaries = Box::new(std::array::from_fn(|i| {
+            let c = char::from(i as u8);
+            CharSummary::new(c, CharProps::of(c), map.get(&c))
+        }));
+        Self {
+            map,
+            ascii,
+            ascii_summaries,
+        }
     }
 
     /// Updates derived data after `c`'s replacements change.
     fn update(&mut self, c: char) {
         if c.is_ascii() {
-            self.ascii[c as usize] = CharInfo::new(c, CharProps::of(c), self.map.get(&c));
+            let (props, replacement) = (CharProps::of(c), self.map.get(&c));
+            self.ascii[c as usize] = CharInfo::new(c, props, replacement);
+            self.ascii_summaries[c as usize] = CharSummary::new(c, props, replacement);
         }
     }
 
@@ -82,6 +94,15 @@ impl Replacements {
     #[inline]
     pub(crate) fn ascii_info(&self, c: char) -> Option<&CharInfo> {
         self.ascii.get(c as usize)
+    }
+
+    /// Returns the summary of `c`. `props` must be `CharProps::of(c)`.
+    #[inline(always)]
+    pub(crate) fn summary(&self, c: char, props: CharProps) -> CharSummary {
+        self.ascii_summaries
+            .get(c as usize)
+            .copied()
+            .unwrap_or_else(|| CharSummary::new(c, props, self.map.get(&c)))
     }
 
     /// Allows direct mutable access to the global default set of replacements.
@@ -147,8 +168,8 @@ mod tests {
         replacements.insert('ж', 'x');
         let rebuilt = Replacements::from_map(replacements.map.clone());
         assert_eq!(
-            format!("{:?}", replacements.ascii),
-            format!("{:?}", rebuilt.ascii)
+            format!("{:?}", (&replacements.ascii, &replacements.ascii_summaries)),
+            format!("{:?}", (&rebuilt.ascii, &rebuilt.ascii_summaries))
         );
 
         #[cfg(feature = "serde")]

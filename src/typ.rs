@@ -118,6 +118,7 @@ impl Type {
         self.0.bits
     }
 
+    #[cfg(test)]
     pub(crate) fn to_weights(self) -> [i8; Self::WEIGHT_COUNT] {
         fn bits_to_weight(bits: u32) -> i8 {
             if bits == 0 {
@@ -143,13 +144,30 @@ impl Type {
     /// every other category. For example, "nazi" supersedes "Nasi" (an evasion of it), and
     /// "bitch" supersedes "bitc" (a truncation of it).
     pub(crate) fn supersedes(self, other: Self) -> bool {
-        const EVASIVE_INDEX: usize = 4;
-        let (a, b) = (self.to_weights(), other.to_weights());
-        a[EVASIVE_INDEX] < b[EVASIVE_INDEX]
-            && a.iter()
-                .zip(b.iter())
-                .enumerate()
-                .all(|(i, (a, b))| i == EVASIVE_INDEX || a >= b)
+        const WEIGHTS: u32 = (1 << (Type::WEIGHT_COUNT * Type::WEIGHT_BITS)) - 1;
+        const EVASIVE: u32 = TypeRepr::EVASIVE.bits;
+        /// Every other category, starting from the first, so that they don't border each other.
+        const EVEN: u32 = 0b111_000_111_000_111;
+
+        // Keep only the lowest severity in each category, consistent with `Type::to_weights`, such
+        // that severities may be compared as integers.
+        let lowest = |typ: Self| {
+            let bits = typ.0.bits;
+            let mild = bits & TypeRepr::MILD.bits;
+            let moderate = bits & TypeRepr::MODERATE.bits;
+            bits & !(mild << 1 | mild << 2 | moderate << 1) & WEIGHTS
+        };
+        let (a, b) = (lowest(self), lowest(other));
+
+        // Whether `a >= b` in all of the (non-bordering) categories, i.e. subtraction doesn't borrow
+        // from the bit following any of them.
+        let all_ge = |a: u32, b: u32| {
+            const BORROW: u32 = (EVEN & TypeRepr::MILD.bits) << 3;
+            ((a | BORROW) - b) & BORROW == BORROW
+        };
+        a & EVASIVE < b & EVASIVE
+            && all_ge(a & EVEN & !EVASIVE, b & EVEN & !EVASIVE)
+            && all_ge((a & !EVEN) >> 3, (b & !EVEN) >> 3)
     }
 
     pub(crate) fn from_weights(weights: &[i8; Self::WEIGHT_COUNT]) -> Type {
@@ -309,5 +327,34 @@ impl Debug for Type {
         } else {
             write!(f, "")
         }
+    }
+}
+
+#[cfg(test)]
+mod supersede_tests {
+    use super::Type;
+
+    #[test]
+    fn supersedes_matches_weights() {
+        use rand::{rngs::StdRng, Rng, SeedableRng};
+        let mut rng = StdRng::seed_from_u64(0);
+        let mut count = 0;
+        for i in 0..1_000_000 {
+            let mut random = || {
+                if i % 2 == 0 {
+                    // Usually, there is one severity per category.
+                    Type::from_weights(&[0; Type::WEIGHT_COUNT].map(|_| rng.gen_range(0..4)))
+                } else {
+                    // Unless types were combined.
+                    Type(super::TypeRepr::from_bits_truncate(rng.gen()))
+                }
+            };
+            let (a, b) = (random(), random());
+            let (x, y) = (a.to_weights(), b.to_weights());
+            let expected = x[4] < y[4] && (0..Type::WEIGHT_COUNT).all(|i| i == 4 || x[i] >= y[i]);
+            assert_eq!(a.supersedes(b), expected, "{a:?} {b:?}");
+            count += expected as usize;
+        }
+        assert!(count > 1000);
     }
 }

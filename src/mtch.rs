@@ -1,6 +1,10 @@
 use crate::buffer_proxy_iterator::BufferProxyIterator;
-use crate::trie::{Node, MAX_NODE_INDEX};
+use crate::trie::{HotNode, Node, MAX_NODE_INDEX};
 use crate::Type;
+#[cfg(all(target_arch = "x86", target_feature = "sse2"))]
+use std::arch::x86 as arch;
+#[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
+use std::arch::x86_64 as arch;
 
 /// An in-flight match. Kept small (32 bytes), since many are copied for every input character.
 #[derive(Copy, Clone)]
@@ -19,10 +23,10 @@ pub(crate) struct Match {
 const _: () = assert!(std::mem::size_of::<Match>() <= 32);
 
 /// A complete match, which may still be cancelled due to false positives.
-pub(crate) struct PendingCommit {
+pub(crate) struct PendingCommit<'a> {
     pub m: Match,
     /// The node of `m`.
-    pub node: &'static Node,
+    pub node: &'a Node,
     /// Stores the index in the string when this match was completed.
     pub end: usize,
     /// Whether the match was followed by a separator.
@@ -111,6 +115,7 @@ impl Counters {
     }
 
     /// See [`Counters::REPETITIONS`].
+    #[cfg(any(test, not(target_feature = "sse2")))]
     #[inline(always)]
     pub fn set_repetitions(&mut self, repetitions: u16) {
         [self.0[Self::REPETITIONS], self.0[Self::REPETITIONS + 1]] = repetitions.to_le_bytes();
@@ -119,9 +124,21 @@ impl Counters {
     /// Lane-wise saturating addition.
     #[inline(always)]
     pub fn saturating_add(self, other: Self) -> Self {
-        Self(std::array::from_fn(|i| {
-            self.0[i].saturating_add(other.0[i])
-        }))
+        #[cfg(target_feature = "sse2")]
+        // SAFETY: SSE2 is available (statically), and both types are 16 bytes without padding.
+        unsafe {
+            use arch::*;
+            std::mem::transmute::<__m128i, Self>(_mm_adds_epu8(
+                std::mem::transmute::<Self, __m128i>(self),
+                std::mem::transmute::<Self, __m128i>(other),
+            ))
+        }
+        #[cfg(not(target_feature = "sse2"))]
+        {
+            Self(std::array::from_fn(|i| {
+                self.0[i].saturating_add(other.0[i])
+            }))
+        }
     }
 
     /// The bit corresponding to `lane` (see [`Counters::increment`]) if `value`, otherwise zero.
@@ -130,51 +147,105 @@ impl Counters {
         (value as u16) << lane
     }
 
+    /// Counters that are one in each lane corresponding to a set bit of `bits` (see
+    /// [`Counters::bit`]), except for [`Counters::REPETITIONS`], which can't be added lane-wise.
+    #[inline(always)]
+    pub fn ones(bits: u16) -> Self {
+        /// Spreads the bits of a byte across the bytes of an integer.
+        #[inline(always)]
+        fn spread(byte: u8) -> u64 {
+            // Copy the byte to each lane, isolate a different bit in each, and then move it to the
+            // most significant bit (by adding, if set, a value that doesn't carry into the next
+            // lane) and finally to the least significant bit.
+            let isolated = (byte as u64 * 0x0101010101010101) & 0x8040201008040201;
+            ((isolated + 0x007F7F7F7F7F7F7F) >> 7 | isolated >> 63 << 56) & 0x0101010101010101
+        }
+        const _: () = assert!(Counters::REPETITIONS == 14);
+        let lo = spread(bits as u8);
+        let hi = spread((bits >> 8) as u8 & 0b0011_1111);
+        Self((lo as u128 | (hi as u128) << 64).to_le_bytes())
+    }
+
     /// Increments (saturating) each counter whose lane corresponds to a set bit of `bits` (see
     /// [`Counters::bit`]), including [`Counters::REPETITIONS`].
     #[inline(always)]
     pub fn increment(self, bits: u16) -> Self {
-        let mut ones = [0; 16];
-        for (i, one) in ones.iter_mut().enumerate() {
-            *one = (bits >> i) as u8 & 1;
+        #[cfg(target_feature = "sse2")]
+        // SAFETY: SSE2 is available (statically), and both types are 16 bytes without padding.
+        unsafe {
+            use arch::*;
+            // Copy the first byte to the first 8 lanes, and the second byte to the rest.
+            let v = _mm_cvtsi32_si128(bits as i32);
+            let v = _mm_unpacklo_epi8(v, v);
+            let v = _mm_shufflelo_epi16::<0b01_01_00_00>(v);
+            let v = _mm_shuffle_epi32::<0b01_01_00_00>(v);
+            // Isolate a different bit in each lane.
+            let bit = _mm_set1_epi64x(0x8040201008040201u64 as i64);
+            let ones = _mm_and_si128(
+                _mm_cmpeq_epi8(_mm_and_si128(v, bit), bit),
+                // `REPETITIONS + 1` isn't a counter.
+                _mm_set_epi64x(0x0001010101010101, 0x0101010101010101),
+            );
+            let repetitions = _mm_set_epi64x(0xFFFF << 48, 0);
+            let ret = std::mem::transmute::<Self, __m128i>(self);
+            let ret = _mm_adds_epu8(ret, _mm_andnot_si128(repetitions, ones));
+            let ret = _mm_adds_epu16(ret, _mm_and_si128(repetitions, ones));
+            std::mem::transmute::<__m128i, Self>(ret)
         }
-        // Repetitions are a `u16`, not two independent lanes.
-        ones[Self::REPETITIONS] = 0;
-        ones[Self::REPETITIONS + 1] = 0;
-        let mut ret = self.saturating_add(Self(ones));
-        ret.set_repetitions(
-            self.repetitions()
-                .saturating_add((bits >> Self::REPETITIONS) & 1),
-        );
-        ret
+        #[cfg(not(target_feature = "sse2"))]
+        {
+            let mut ret = self.saturating_add(Self::ones(bits));
+            ret.set_repetitions(
+                self.repetitions()
+                    .saturating_add((bits >> Self::REPETITIONS) & 1),
+            );
+            ret
+        }
     }
 
     /// Lane-wise saturating subtraction.
     #[inline(always)]
     pub fn saturating_sub(self, other: Self) -> Self {
-        Self(std::array::from_fn(|i| {
-            self.0[i].saturating_sub(other.0[i])
-        }))
-    }
-
-    /// Lane-wise minimum (except for [`Counters::REPETITIONS`], which is unspecified).
-    #[inline(always)]
-    fn min_lanes(self, other: Self) -> Self {
-        Self(std::array::from_fn(|i| self.0[i].min(other.0[i])))
+        #[cfg(target_feature = "sse2")]
+        // SAFETY: SSE2 is available (statically), and both types are 16 bytes without padding.
+        unsafe {
+            use arch::*;
+            std::mem::transmute::<__m128i, Self>(_mm_subs_epu8(
+                std::mem::transmute::<Self, __m128i>(self),
+                std::mem::transmute::<Self, __m128i>(other),
+            ))
+        }
+        #[cfg(not(target_feature = "sse2"))]
+        {
+            Self(std::array::from_fn(|i| {
+                self.0[i].saturating_sub(other.0[i])
+            }))
+        }
     }
 
     /// Lane-wise minimum, including [`Counters::REPETITIONS`].
     #[inline(always)]
     pub fn min(self, other: Self) -> Self {
-        let mut ret = self.min_lanes(other);
-        ret.set_repetitions(self.repetitions().min(other.repetitions()));
-        ret
-    }
-
-    /// Whether any lane exceeds the corresponding lane of `limits`.
-    #[inline(always)]
-    pub fn exceeds(self, limits: Self) -> bool {
-        u128::from_ne_bytes(self.saturating_sub(limits).0) != 0
+        #[cfg(target_feature = "sse2")]
+        // SAFETY: SSE2 is available (statically), and both types are 16 bytes without padding.
+        unsafe {
+            use arch::*;
+            let a = std::mem::transmute::<Self, __m128i>(self);
+            let b = std::mem::transmute::<Self, __m128i>(other);
+            let min_u8 = _mm_min_epu8(a, b);
+            let min_u16 = _mm_sub_epi16(a, _mm_subs_epu16(a, b));
+            let repetitions = _mm_set_epi64x(0xFFFF << 48, 0);
+            std::mem::transmute::<__m128i, Self>(_mm_or_si128(
+                _mm_andnot_si128(repetitions, min_u8),
+                _mm_and_si128(repetitions, min_u16),
+            ))
+        }
+        #[cfg(not(target_feature = "sse2"))]
+        {
+            let mut ret = Self(std::array::from_fn(|i| self.0[i].min(other.0[i])));
+            ret.set_repetitions(self.repetitions().min(other.repetitions()));
+            ret
+        }
     }
 
     /// Adds `add` to and then subtracts `sub` from each lane, saturating (see [`Transition`]).
@@ -320,7 +391,7 @@ pub(crate) const MIN_DELETION_DEPTH: u8 = 4;
 /// can keep a match alive.
 pub(crate) const MAX_GAP: u8 = 8;
 /// Maximum number of skipped (non-space, non-repetition) characters within a match. Matches are
-/// already bounded by [`MAX_SPAN`] and [`MAX_MATCHES`], so this is effectively unlimited, so as not
+/// already bounded by [`MAX_SPAN`] and (by default) [`MAX_MATCHES`], so this is effectively unlimited, so as not
 /// to permit evasions like "f!?!?!?!?!?u!?!?!?!?!?c!?!?!?!?!?k".
 pub(crate) const MAX_SKIPPED: u8 = u8::MAX;
 /// Maximum number of repetitions within a match. Repetitions extend [`MAX_SPAN`] (so that
@@ -335,7 +406,8 @@ pub(crate) const MAX_EXCESS_AMBIGUOUS_REPLACEMENTS: u8 = 1;
 /// A replacement is ambiguous if the input character has at least this many interpretations as
 /// different letters.
 pub(crate) const AMBIGUOUS_INTERPRETATIONS: usize = 2;
-/// Maximum number of matches tracked at once. When exceeded, the least promising matches (see
+/// Default maximum number of matches tracked at once (see
+/// [`Censor::with_max_matches`](crate::Censor::with_max_matches)). When exceeded, the least promising matches (see
 /// [`Match::eviction_priority`]) are evicted. Realistic input rarely reaches this limit, except
 /// in long runs of digits and punctuation (which can be interpreted as many different letters).
 pub(crate) const MAX_MATCHES: usize = 32;
@@ -343,37 +415,39 @@ pub(crate) const MAX_MATCHES: usize = 32;
 pub(crate) const MAX_SPAN: usize = 128;
 
 impl Match {
-    /// Whether the match (of `node`) is still worth tracking, as of position `pos`.
+    /// Whether the match (of a node with the given depth) is still worth tracking, as of position
+    /// `pos`.
     #[inline(always)]
-    pub(crate) fn is_viable(&self, node: &Node, pos: usize) -> bool {
-        self.is_viable_with(self.counters, node, pos)
+    pub(crate) fn is_viable(&self, depth: u8, pos: usize) -> bool {
+        self.is_viable_with(self.counters, depth, pos)
     }
 
     /// Whether the match would be viable (see [`Match::is_viable`]) with the given counters.
     #[inline(always)]
-    pub(crate) fn is_viable_with(&self, counters: Counters, node: &Node, pos: usize) -> bool {
+    pub(crate) fn is_viable_with(&self, counters: Counters, depth: u8, pos: usize) -> bool {
         // `MAX_SKIPPED` is `u8::MAX`, so it needn't be checked.
         const _: () = assert!(MAX_SKIPPED == u8::MAX);
-        let limits = Counters([u8::MAX; 16])
-            .with(Counters::GAP, MAX_GAP)
-            .with(
-                Counters::LOW_CONFIDENCE_REPLACEMENTS,
-                MAX_LOW_CONFIDENCE_REPLACEMENTS,
-            )
-            .with(
-                Counters::AMBIGUOUS_REPLACEMENTS,
-                node.depth / 2 + MAX_EXCESS_AMBIGUOUS_REPLACEMENTS,
-            );
         let repetitions = counters.repetitions();
-        !counters.exceeds(limits)
+        counters.get(Counters::GAP) <= MAX_GAP
+            && counters.get(Counters::LOW_CONFIDENCE_REPLACEMENTS)
+                <= MAX_LOW_CONFIDENCE_REPLACEMENTS
+            && counters.get(Counters::AMBIGUOUS_REPLACEMENTS)
+                <= depth / 2 + MAX_EXCESS_AMBIGUOUS_REPLACEMENTS
             && repetitions <= MAX_REPETITIONS
             && pos.saturating_sub(self.start) <= MAX_SPAN + repetitions as usize
     }
 
-    /// Equivalent to `self.is_viable_with(self.counters.increment(bits), node, pos)` (see
+    /// Whether the match hasn't spanned too many characters, as of position `pos`. One of the
+    /// conditions of [`Match::is_viable`].
+    #[inline(always)]
+    pub(crate) fn is_span_viable(&self, pos: usize) -> bool {
+        pos.saturating_sub(self.start) <= MAX_SPAN + self.repetitions() as usize
+    }
+
+    /// Equivalent to `self.is_viable_with(self.counters.increment(bits), depth, pos)` (see
     /// [`Counters::increment`]), but cheaper, since only a few lanes are limited.
     #[inline(always)]
-    pub(crate) fn is_viable_incremented(&self, bits: u16, node: &Node, pos: usize) -> bool {
+    pub(crate) fn is_viable_incremented(&self, bits: u16, depth: u8, pos: usize) -> bool {
         let incremented = |lane: usize| {
             self.counters
                 .get(lane)
@@ -386,22 +460,23 @@ impl Match {
             && incremented(Counters::LOW_CONFIDENCE_REPLACEMENTS)
                 <= MAX_LOW_CONFIDENCE_REPLACEMENTS
             && incremented(Counters::AMBIGUOUS_REPLACEMENTS)
-                <= node.depth / 2 + MAX_EXCESS_AMBIGUOUS_REPLACEMENTS
+                <= depth / 2 + MAX_EXCESS_AMBIGUOUS_REPLACEMENTS
             && repetitions <= MAX_REPETITIONS
             && pos.saturating_sub(self.start) <= MAX_SPAN + repetitions as usize;
         debug_assert_eq!(
             ret,
-            self.is_viable_with(self.counters.increment(bits), node, pos)
+            self.is_viable_with(self.counters.increment(bits), depth, pos)
         );
         ret
     }
 
     /// Lower is more promising: fewer replacements/skips, then deeper, then more recent, etc.
-    /// Mostly packed into an integer for speed. Ties are broken by [`Node::path`] and then by
-    /// [`Match::key`], so the priorities of different matches (of the same trie) always differ,
-    /// regardless of their order. `node` is the node of the match.
+    /// Packed into an integer for speed. Ties must be broken by [`Node::path`] and then by
+    /// [`Match::key`], so that the order of different matches (of the same trie) is always
+    /// determined, regardless of their order in memory. `node` is that of the match.
     #[inline]
-    pub(crate) fn eviction_priority(&self, node: &Node, pos: usize) -> (u64, u64, u32) {
+    pub(crate) fn eviction_priority(&self, node: &HotNode, pos: usize) -> u64 {
+        let depth = node.depth;
         // Deeper matches can afford more penalties (e.g. "f!@#u!@#c" shouldn't be evicted in favor
         // of fresh, shallow matches seeded by the punctuation).
         let penalty = (self.ambiguous_replacements() as u64
@@ -410,25 +485,21 @@ impl Match {
             // evicted in favor of fresh matches seeded by those symbols.
             + (self.skipped() as u64 + 1).ilog2() as u64
             + self.gap() as u64)
-            .saturating_sub(node.depth as u64)
+            .saturating_sub(depth as u64)
             .min(511)
             // Matches consisting entirely of non-letters (e.g. seeded by a run of punctuation or
             // digits) are less promising than those with literal letters (e.g. "s!@#h!@#i").
             | (((self.letters() == 0) as u64) << 9);
         let age = pos.saturating_sub(self.start).min(255) as u64;
-        (
-            (penalty << 53)
-                | ((255 - node.depth as u64) << 45)
-                | (age << 37)
-                | ((self.spaces() as u64) << 29)
-                | ((self.repetitions().min(255) as u64) << 21)
-                | ((self.low_confidence_replacements().min(15) as u64) << 17)
-                | ((self.begin_separate() as u64) << 16)
-                | ((self.last as u64 & 0xFF) << 8)
-                | (node.last.map(|c| c as u64 & 0xFF).unwrap_or(0)),
-            node.path,
-            self.key,
-        )
+        (penalty << 53)
+            | ((255 - depth as u64) << 45)
+            | (age << 37)
+            | ((self.spaces() as u64) << 29)
+            | ((self.repetitions().min(255) as u64) << 21)
+            | ((self.low_confidence_replacements().min(15) as u64) << 17)
+            | ((self.begin_separate() as u64) << 16)
+            | ((self.last as u64 & 0xFF) << 8)
+            | node.last_byte as u64
     }
 
     /// Combines in a way that the order of matches doesn't matter.
@@ -464,7 +535,7 @@ impl Match {
 /// [`PendingCommit::supersedes`]). Keeps the work per completed match bounded by a constant.
 pub(crate) const MAX_SUPERSEDE_SCAN: usize = 16;
 
-impl PendingCommit {
+impl<'a> PendingCommit<'a> {
     /// Whether `self` is a verbatim match (no replacements, skips, or spaces) of a word that
     /// [supersedes](Type::supersedes) the word of `other`, spanning (at least) the same characters.
     /// In that case, `other` is redundant, aside from falsely implying evasion. For example, "Nazi"
@@ -485,7 +556,7 @@ impl PendingCommit {
     }
 
     /// A match of `node` completed at position `end`, as of which what follows is unknown.
-    pub(crate) fn new(m: Match, node: &'static Node, end: usize) -> Self {
+    pub(crate) fn new(m: Match, node: &'a Node, end: usize) -> Self {
         Self {
             m,
             node,
@@ -497,7 +568,9 @@ impl PendingCommit {
         }
     }
 
-    fn confidence(&self) -> i64 {
+    /// How confident is the match in not being a coincidence? The match is rejected unless
+    /// positive.
+    pub(crate) fn confidence(&self) -> i64 {
         // A lowercase uniform word within a longer run of its character (e.g. "kkk" within
         // "kkkkk", which is laughter, or "xxx" within "xxxx", which is kisses), or within a word
         // (e.g. "okkk", which is an elongated "ok").
@@ -722,11 +795,22 @@ impl PendingCommit {
 }
 
 impl Match {
+    /// The match with the given [`Match::key`], beginning at the first character, that has the
+    /// highest [`PendingCommit::confidence`].
+    pub(crate) fn most_confident(key: u32) -> Self {
+        Self {
+            key,
+            last: '\0',
+            start: 0,
+            counters: Counters::INITIAL.with(Counters::NOT_LETTERS, 0),
+        }
+    }
+
     /// Matches with the same key are combined (see [`Match::combine`]). `node` is the index of
-    /// the node in the trie, at most [`MAX_NODE_INDEX`], so the key is never [`NO_KEY`].
+    /// the node in the trie, at most [`MAX_NODE_INDEX`], so the node fits.
     #[inline(always)]
     pub(crate) fn key(node: u32, begin_separate: bool) -> u32 {
-        const _: () = assert!(((MAX_NODE_INDEX << 1) | 1) < NO_KEY);
+        const _: () = assert!(MAX_NODE_INDEX <= u32::MAX >> 1);
         debug_assert!(node <= MAX_NODE_INDEX);
         (node << 1) | begin_separate as u32
     }
@@ -747,49 +831,32 @@ impl Match {
 /// A set of in-flight matches, in which matches with the same [`Match::key`] are combined (see
 /// [`Match::combine`]). The result doesn't depend on the order of insertion.
 ///
-/// Usually only holds a few matches, so a (vectorized) linear scan over a dense array of keys is
-/// faster than hashing.
+/// The matches are stored contiguously, alongside a small (therefore, fast to clear) hash table that
+/// usually locates an existing match, or its absence, without searching.
 ///
-/// Doesn't allocate until [`MatchSet::allocate`] is called.
-#[derive(Default)]
+/// Doesn't allocate until the first insertion.
 pub(crate) struct MatchSet {
-    /// Empty until allocated. Afterwards, the key of each match, followed by [`KEY_CHUNK`] copies
-    /// of [`NO_KEY`], so that keys can be compared [`KEY_CHUNK`] at a time.
-    keys: Vec<u32>,
     matches: Vec<Match>,
+    /// For each hash (see [`MatchSet::slot`]), [`EMPTY`] if no match has it, otherwise the index of
+    /// the first match with it, or at most [`SEARCH`]. Later matches may have the same hash.
+    slots: [u8; 128],
 }
 
+/// See [`MatchSet::slots`].
+const EMPTY: u8 = u8::MAX;
+/// See [`MatchSet::slots`].
+const SEARCH: u8 = EMPTY - 1;
+
 /// Capacity reserved upon allocation, enough for most inputs (the number of matches is
-/// usually small, and bounded by [`MAX_MATCHES`] between characters).
+/// usually small, and bounded by [`MAX_MATCHES`] between characters, by default).
 const INITIAL_CAPACITY: usize = 32;
 
-/// Number of keys compared at once.
-const KEY_CHUNK: usize = 8;
-
-/// Never a key (see [`Match::key`]).
-const NO_KEY: u32 = u32::MAX;
-
-/// Returns a bit mask of which elements of `chunk` equal `key`.
-#[inline(always)]
-fn key_mask(chunk: &[u32; KEY_CHUNK], key: u32) -> u32 {
-    #[cfg(target_arch = "x86_64")]
-    // SAFETY: SSE2 is always available on x86_64, and `chunk` is 32 bytes long.
-    unsafe {
-        use std::arch::x86_64::*;
-        let needle = _mm_set1_epi32(key as i32);
-        let p = chunk.as_ptr() as *const __m128i;
-        let lo = _mm_cmpeq_epi32(_mm_loadu_si128(p), needle);
-        let hi = _mm_cmpeq_epi32(_mm_loadu_si128(p.add(1)), needle);
-        (_mm_movemask_ps(_mm_castsi128_ps(lo)) | (_mm_movemask_ps(_mm_castsi128_ps(hi)) << 4))
-            as u32
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        let mut mask = 0u32;
-        for (i, &k) in chunk.iter().enumerate() {
-            mask |= ((k == key) as u32) << i;
+impl Default for MatchSet {
+    fn default() -> Self {
+        Self {
+            matches: Vec::new(),
+            slots: [EMPTY; 128],
         }
-        mask
     }
 }
 
@@ -799,96 +866,121 @@ impl MatchSet {
         self.matches.len()
     }
 
-    #[inline]
+    #[inline(always)]
     pub(crate) fn clear(&mut self) {
-        if self.is_allocated() {
-            self.keys.truncate(KEY_CHUNK);
-            self.keys.fill(NO_KEY);
-        }
         self.matches.clear();
+        self.slots = [EMPTY; 128];
     }
 
-    #[inline]
+    /// Clears the set, moving its previous contents to `matches`.
+    #[inline(always)]
+    pub(crate) fn take_into(&mut self, matches: &mut Vec<Match>) {
+        std::mem::swap(&mut self.matches, matches);
+        self.clear();
+    }
+
+    #[inline(always)]
     pub(crate) fn iter(&self) -> std::slice::Iter<'_, Match> {
         self.matches.iter()
     }
 
+    /// The index of the element of [`MatchSet::slots`] for `key`.
     #[inline(always)]
-    fn find(&self, key: u32) -> Option<usize> {
-        debug_assert_ne!(key, NO_KEY);
-        let mut start = 0;
-        // Padding guarantees that a chunk can be read at any `start < len`, and never matches.
-        while start < self.matches.len() {
-            let chunk: &[u32; KEY_CHUNK] = self.keys[start..start + KEY_CHUNK].try_into().unwrap();
-            let mask = key_mask(chunk, key);
-            if mask != 0 {
-                return Some(start + mask.trailing_zeros() as usize);
-            }
-            start += KEY_CHUNK;
-        }
-        None
-    }
-
-    #[inline(always)]
-    fn push(&mut self, m: Match) {
-        debug_assert!(self.is_allocated());
-        let len = self.matches.len();
-        self.keys[len] = m.key;
-        self.keys.push(NO_KEY);
-        self.matches.push(m);
-    }
-
-    /// Whether [`MatchSet::allocate`] was called, which is required before insertion.
-    #[inline]
-    pub(crate) fn is_allocated(&self) -> bool {
-        !self.keys.is_empty()
-    }
-
-    /// Allocates (if not already allocated), which is required before insertion. Allocation is
-    /// deferred so that inputs without any matches (e.g. empty strings) don't allocate.
-    #[cold]
-    pub(crate) fn allocate(&mut self) {
-        if !self.is_allocated() {
-            self.keys.reserve_exact(INITIAL_CAPACITY + KEY_CHUNK);
-            self.keys.resize(KEY_CHUNK, NO_KEY);
-            self.matches.reserve_exact(INITIAL_CAPACITY);
-        }
-    }
-
-    /// Inserts the match, unless there is already one with the same key.
-    #[inline(always)]
-    pub(crate) fn insert_if_absent(&mut self, m: Match) {
-        if self.find(m.key).is_none() {
-            self.push(m);
-        }
+    fn slot(key: u32) -> usize {
+        ((key ^ (key >> 7)) % 128) as usize
     }
 
     /// Inserts the match, combining it with any existing one with the same key.
     #[inline(always)]
     pub(crate) fn insert(&mut self, m: Match, pos: usize) {
-        if let Some(i) = self.find(m.key) {
-            let existing = &mut self.matches[i];
-            *existing = existing.combine(&m, pos);
+        let slot = &mut self.slots[Self::slot(m.key)];
+        if *slot == EMPTY {
+            *slot = self.matches.len().min(SEARCH as usize) as u8;
         } else {
-            self.push(m);
+            let first = *slot as usize;
+            if let Some(existing) = self.matches[first..].iter_mut().find(|e| e.key == m.key) {
+                *existing = existing.combine(&m, pos);
+                return;
+            }
+        }
+        if self.matches.capacity() == 0 {
+            self.reserve();
+        }
+        self.matches.push(m);
+    }
+
+    /// Allocation is deferred so that inputs without any matches (e.g. empty strings) don't
+    /// allocate.
+    #[cold]
+    fn reserve(&mut self) {
+        self.matches.reserve_exact(INITIAL_CAPACITY);
+    }
+
+    /// Retains only the matches at the indices for which `keep` returns true. This tends to be
+    /// unpredictable, so avoids branching on it.
+    #[inline(always)]
+    pub(crate) fn retain_indices(&mut self, keep: impl Fn(usize) -> bool) {
+        let mut len = 0;
+        for i in 0..self.matches.len() {
+            self.matches[len] = self.matches[i];
+            len += keep(i) as usize;
+        }
+        self.matches.truncate(len);
+        // The indices changed, so search from the beginning.
+        self.slots = [0; 128];
+    }
+}
+
+impl std::ops::Index<usize> for MatchSet {
+    type Output = Match;
+
+    #[inline]
+    fn index(&self, index: usize) -> &Match {
+        &self.matches[index]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Counters;
+
+    #[test]
+    fn increment() {
+        for bits in 0..=u16::MAX {
+            // A single bit corresponds to repetitions, which are 16 bits.
+            let bits = bits & !Counters::bit(Counters::REPETITIONS + 1, true);
+            let ones: [u8; 16] = std::array::from_fn(|lane| {
+                (lane < Counters::REPETITIONS && bits & (1 << lane) != 0) as u8
+            });
+            assert_eq!(Counters::ones(bits), Counters(ones), "{bits:b}");
+            assert_eq!(
+                Counters::ZERO.increment(bits).repetitions(),
+                (bits >> Counters::REPETITIONS) & 1
+            );
+        }
+        let mut max = Counters([u8::MAX; 16]);
+        assert_eq!(max.increment(!(1 << 15)), max);
+        max.set_repetitions(255);
+        assert_eq!(max.increment(1 << Counters::REPETITIONS).repetitions(), 256);
+        for (a, b) in [(255, 256), (0x1FF, 0x200), (0xFF00, 0x00FF), (3, 3)] {
+            let (mut x, mut y) = (max, max);
+            x.set_repetitions(a);
+            y.set_repetitions(b);
+            assert_eq!(x.min(y).repetitions(), a.min(b));
+            assert_eq!(y.min(x).repetitions(), a.min(b));
         }
     }
 
-    /// Retains only the matches for which `f` returns true, preserving order.
-    pub(crate) fn retain(&mut self, mut f: impl FnMut(&Match) -> bool) {
-        let len = self.matches.len();
-        let mut j = 0;
-        for i in 0..len {
-            if f(&self.matches[i]) {
-                self.matches[j] = self.matches[i];
-                self.keys[j] = self.keys[i];
-                j += 1;
+    /// Lane-wise operations match their scalar equivalents.
+    #[test]
+    fn lanes() {
+        for a in 0..=u8::MAX {
+            for b in 0..=u8::MAX {
+                let (x, y) = (Counters([a; 16]), Counters([b; 16]));
+                assert_eq!(x.saturating_add(y).0, [a.saturating_add(b); 16]);
+                assert_eq!(x.saturating_sub(y).0, [a.saturating_sub(b); 16]);
+                assert_eq!(x.min(y).0, [a.min(b); 16]);
             }
-        }
-        if j < len {
-            self.matches.truncate(j);
-            self.keys.truncate(j + KEY_CHUNK);
-            self.keys[j..].fill(NO_KEY);
         }
     }
 }

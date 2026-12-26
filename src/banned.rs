@@ -1,3 +1,4 @@
+use crate::censor::is_simple_letter;
 use crate::feature_cell::FeatureCell;
 use crate::Set;
 use lazy_static::lazy_static;
@@ -32,6 +33,8 @@ pub struct Banned {
     set: Set<char>,
     /// Bit `i` is set iff ASCII character `i` is in `set`.
     ascii: u128,
+    /// See [`Banned::contains_simple_letter`].
+    simple_letter: bool,
 }
 
 #[cfg(feature = "serde")]
@@ -71,7 +74,12 @@ impl Banned {
                 ascii |= 1 << c as u32;
             }
         }
-        Self { set, ascii }
+        let simple_letter = set.iter().any(|&c| is_simple_letter(c));
+        Self {
+            set,
+            ascii,
+            simple_letter,
+        }
     }
 
     /// Allows direct mutable access to the global default set of banned characters.
@@ -94,9 +102,17 @@ impl Banned {
         }
     }
 
+    /// Whether any banned character is a [simple letter](is_simple_letter), which is false by
+    /// default. May remain true once they are removed.
+    #[inline]
+    pub(crate) fn contains_simple_letter(&self) -> bool {
+        self.simple_letter
+    }
+
     /// Adds a banned character.
     pub fn insert(&mut self, c: char) {
         self.set.insert(c);
+        self.simple_letter |= is_simple_letter(c);
         if c.is_ascii() {
             self.ascii |= 1 << c as u32;
         }
@@ -125,7 +141,9 @@ mod tests {
         assert!(banned.contains('x'));
         banned.remove('x');
         assert!(!banned.contains('x'));
+        assert!(!banned.contains_simple_letter());
         banned.insert('ж');
         assert!(banned.contains('ж'));
+        assert!(banned.contains_simple_letter());
     }
 }

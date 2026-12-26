@@ -158,7 +158,8 @@ fn noisy_hate() -> (Dataset, Dataset) {
     )
 }
 
-type Check<'a> = Box<dyn Fn(&str) -> bool + 'a>;
+/// Texts outlive the filter, which may be stateful, so that it can reuse its allocations.
+type Check<'a> = Box<dyn FnMut(&'a str) -> bool + 'a>;
 
 /// Which "atoms" (word lists, option combinations, etc.) a text hits, as a bitset.
 type Signature = [u64; 4];
@@ -183,6 +184,9 @@ struct Filter<'a> {
     /// Index into `configs` of the crate's default configuration.
     default: usize,
     /// The default configuration, used to measure latency.
+    ///
+    /// Every filter is built once, and reused. `badwords-core` can also reuse buffers (`Scratch`), but
+    /// only when finding every match, which is slower overall than stopping at the first one.
     default_check: Check<'a>,
 }
 
@@ -308,7 +312,7 @@ fn hull_at(hull: &[(f64, f64)], x: f64) -> f64 {
 }
 
 /// Scores `check` on `dataset`, appending (input bytes, nanoseconds) for each item to `latencies`.
-fn time(check: &dyn Fn(&str) -> bool, dataset: &Dataset, latencies: &mut Vec<(usize, f64)>) {
+fn time<'a>(check: &mut Check<'a>, dataset: &'a Dataset, latencies: &mut Vec<(usize, f64)>) {
     for (_, text) in &dataset.items {
         let start = Instant::now();
         std::hint::black_box(check(std::hint::black_box(text)));
@@ -481,7 +485,7 @@ fn main() {
         .unwrap();
     let profanite_default_filter = profanite_core_crate::Profanite::builder().build().unwrap();
 
-    let filters = vec![
+    let mut filters = vec![
         Filter {
             name: "rustrict",
             hits: Box::new(|s| {
@@ -494,7 +498,13 @@ fn main() {
             }),
             configs: rustrict_configs,
             default: rustrict_default,
-            default_check: Box::new(|s| rustrict::CensorStr::is(s, rustrict::Type::default())),
+            default_check: {
+                let mut censor = rustrict::Censor::from_str("");
+                Box::new(move |s| {
+                    censor.reset(s.chars());
+                    censor.analyze_is(rustrict::Type::default())
+                })
+            },
         },
         Filter {
             name: "censor",
@@ -634,7 +644,7 @@ fn main() {
             })
             .collect()
     };
-    for filter in &filters {
+    for filter in &mut filters {
         let cached = cache.get(filter.name).filter(|_| filter.name != "rustrict");
         let (per_dataset, noisy, curve) = if let Some(cached) = cached {
             eprintln!("{}: cached in {CACHE}", filter.name);
@@ -662,7 +672,7 @@ fn main() {
             (filter.default_check)("warm up");
             let mut latencies = Vec::new();
             for d in plotted.iter().chain(&unplotted) {
-                time(&filter.default_check, d, &mut latencies);
+                time(&mut filter.default_check, d, &mut latencies);
             }
             let curve = latency_curve(latencies);
             cache.insert(

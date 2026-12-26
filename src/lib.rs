@@ -14,6 +14,8 @@ pub(crate) mod mtch;
 #[cfg(feature = "censor")]
 pub(crate) mod replacements;
 #[cfg(feature = "censor")]
+pub(crate) mod screen;
+#[cfg(feature = "censor")]
 pub(crate) mod trie;
 #[cfg(feature = "censor")]
 pub(crate) mod typ;

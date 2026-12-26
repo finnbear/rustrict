@@ -131,6 +131,11 @@ ays
 b
 babes
 baby batter
+!front and back shots
+!side and back shots
+(.*)nd back shots
+back shots
+backs shots
 badasses
 bald beaver
 ball gag

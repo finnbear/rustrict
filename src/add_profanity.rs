@@ -32,6 +32,13 @@ pub fn main() {
 
         println!("adding {} with {severity:?}", phrase.0);
 
+        for similar in entries.keys().filter(|p| p.is_similar(&phrase)) {
+            println!(
+                "warning: {:?} only differs from existing {:?} by case or leading spaces",
+                phrase.0, similar.0
+            );
+        }
+
         let old = entries.insert(phrase, severity);
         assert!(old.is_none());
 
@@ -121,6 +128,12 @@ impl Phrase {
         self.0.trim_start().to_ascii_lowercase()
     }
 
+    /// Whether the phrases are different, but only by case or leading spaces. Both matter for
+    /// matching, so this may be intentional.
+    fn is_similar(&self, other: &Self) -> bool {
+        self != other && self.trim() == other.trim()
+    }
+
     fn class(&self) -> Class {
         let s = self.trim();
         if s.chars().any(|c| is_emoji(&format!("{c}"))) {
@@ -139,7 +152,8 @@ impl Phrase {
 
 impl Ord for Phrase {
     fn cmp(&self, other: &Self) -> Ordering {
-        (self.class(), self.trim()).cmp(&(other.class(), other.trim()))
+        // The raw phrase breaks ties, for consistency with `Eq`.
+        (self.class(), self.trim(), &self.0).cmp(&(other.class(), other.trim(), &other.0))
     }
 }
 

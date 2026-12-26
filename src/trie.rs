@@ -1,8 +1,10 @@
 use crate::feature_cell::FeatureCell;
-use crate::mtch::MIN_DELETION_WORD_DEPTH;
+use crate::mtch::{MIN_DELETION_DEPTH, MIN_DELETION_WORD_DEPTH};
+use crate::screen::Screen;
 use crate::Type;
 use lazy_static::lazy_static;
 use std::ops::Deref;
+use std::sync::OnceLock;
 
 lazy_static! {
     pub(crate) static ref TRIE: FeatureCell<Trie> = FeatureCell::new(
@@ -38,39 +40,110 @@ lazy_static! {
 /// Efficiently stores profanity, false positives, and safe words.
 ///
 /// Nodes are stored in an arena (the root is at index 0). The children of each node are stored
-/// contiguously, sorted by character, and the characters leading to them are stored in a parallel
-/// array, so finding a child is a short scan of a few adjacent characters. The root additionally
-/// has a direct lookup table for ASCII characters.
+/// contiguously, sorted by `child_order`, so that the position of a child follows from the bit mask
+/// of the codes (see `char_code`) of all children.
 #[derive(Clone, Debug)]
 pub struct Trie {
     nodes: Vec<Node>,
-    /// The character from the parent of each node to the node (unspecified for the root and for
-    /// unused capacity), followed by [`CHUNK`] padding characters, so that any [`CHUNK`]
-    /// consecutive characters starting at a node can be read at once.
-    chars: Vec<char>,
-    /// Lookup tables for the ASCII children of nodes with many children (see [`Node::table`]).
-    /// Each entry is the offset of the child from [`Node::first_child`], or [`NO_CHILD`].
-    tables: Vec<[u8; 128]>,
+    /// The part of each node that is needed most often (see [`HotNode`]), in a parallel array.
+    hot: Vec<HotNode>,
+    /// Lazily created, and discarded upon modification.
+    screen: OnceLock<Screen>,
 }
 
 /// Index of the root node.
 pub(crate) const ROOT: u32 = 0;
 
 /// Sentinel for the absence of a child (the root can never be a child).
-const NONE: u32 = ROOT;
+pub(crate) const NONE: u32 = ROOT;
 
 /// Maximum index of a node, such that indices fit in 31 bits (see [`Match::key`](crate::mtch::Match::key)).
 pub(crate) const MAX_NODE_INDEX: u32 = (u32::MAX >> 1) - 1;
 
-/// Number of children compared at once.
-const CHUNK: usize = 8;
-const CHUNK_PAD: char = '\0';
+/// The [`char_code`] shared by all characters without their own, which are rare in the trie.
+pub(crate) const OTHER_CODE: u8 = 63;
 
-/// Sentinel for the absence of a lookup table.
-const NO_TABLE: u32 = u32::MAX;
+/// The [`char_code`] of a space.
+pub(crate) const SPACE_CODE: u8 = 0;
 
-/// Sentinel for the absence of a child in a lookup table.
-const NO_CHILD: u8 = u8::MAX;
+const CHAR_CODES: [u8; 128] = {
+    let mut table = [OTHER_CODE; 128];
+    let mut code = 0;
+    let mut c = 0u8;
+    while c < 128 {
+        // Printable, except for uppercase letters and a few symbols.
+        if matches!(c, b' '..=b'@' | b'\\' | b'_' | b'a'..=b'z' | b'|') {
+            table[c as usize] = code;
+            code += 1;
+        }
+        c += 1;
+    }
+    assert!(code <= OTHER_CODE);
+    assert!(table[b' ' as usize] == SPACE_CODE);
+    table
+};
+
+/// Maps a character to one of 64 codes, such that a set of characters can be approximated by a
+/// 64-bit mask. Common characters have their own code, and the rest share [`OTHER_CODE`].
+#[inline(always)]
+pub(crate) fn char_code(c: char) -> u8 {
+    if c.is_ascii() {
+        CHAR_CODES[c as usize]
+    } else {
+        OTHER_CODE
+    }
+}
+
+/// The bit mask of the [`char_code`] of `c`.
+#[inline(always)]
+pub(crate) fn char_mask(c: char) -> u64 {
+    1 << char_code(c)
+}
+
+/// Children are sorted by this key: those with their own [`char_code`], then the rest.
+fn child_order(c: char) -> (u8, char) {
+    (char_code(c), c)
+}
+
+/// The part of a [`Node`] needed to consider a match at the node, which is small enough that
+/// several fit in a cache line.
+#[derive(Copy, Clone, Debug, PartialEq)]
+#[repr(align(16))]
+pub(crate) struct HotNode {
+    /// Union of the [`char_mask`] of each child.
+    pub child_mask: u64,
+    /// See [`Node::first_child`].
+    first_child: u32,
+    /// The [`char_code`] of [`Node::last`] (unspecified for the root).
+    pub last_code: u8,
+    /// The least significant byte of [`Node::last`] (zero for the root).
+    pub last_byte: u8,
+    /// See [`Node::depth`].
+    pub depth: u8,
+    /// Bitwise OR of [`HotNode::WORD`], [`HotNode::DELETABLE`], and [`HotNode::END_DELETABLE`].
+    pub flags: u8,
+}
+
+impl HotNode {
+    /// See [`Node::word`].
+    pub const WORD: u8 = 1 << 0;
+    /// Whether matches at the node may skip a missing character (see [`Node::deletable`]).
+    pub const DELETABLE: u8 = 1 << 1;
+    /// Whether matches at the node may skip the last character of a word (see [`Node::deletable`]).
+    pub const END_DELETABLE: u8 = 1 << 2;
+
+    /// Corresponds to a node that isn't used.
+    const UNUSED: Self = Self {
+        child_mask: 0,
+        first_child: NONE,
+        last_code: OTHER_CODE,
+        last_byte: 0,
+        depth: 0,
+        flags: 0,
+    };
+}
+
+const _: () = assert!(std::mem::size_of::<HotNode>() == 16);
 
 impl Default for Trie {
     fn default() -> Self {
@@ -86,9 +159,6 @@ pub(crate) struct Node {
     num_children: u32,
     /// Number of (contiguous) nodes reserved for children, at least `num_children`.
     capacity: u32,
-    /// Index of the lookup table for ASCII children (see [`Trie::tables`]), or [`NO_TABLE`] if
-    /// there are at most [`CHUNK`] children.
-    table: u32,
     pub word: bool,
     /// word contains space.
     pub contains_space: bool,
@@ -122,7 +192,6 @@ impl Node {
             first_child: NONE,
             num_children: 0,
             capacity: 0,
-            table: NO_TABLE,
             word: false,
             contains_space: false,
             typ: Type::NONE,
@@ -158,54 +227,23 @@ impl Node {
     }
 
     #[inline(always)]
-    pub(crate) fn has_children(&self) -> bool {
-        self.num_children != 0
-    }
-
-    #[inline(always)]
     fn children(&self) -> std::ops::Range<usize> {
         let start = self.first_child as usize;
         start..start + self.num_children as usize
     }
 }
 
-/// Returns a bit mask of which characters of `chunk` equal `c`.
-#[inline(always)]
-fn chunk_mask(chunk: &[char; CHUNK], c: char) -> u32 {
-    #[cfg(target_arch = "x86_64")]
-    // SAFETY: SSE2 is always available on x86_64, and `chunk` is 32 bytes long.
-    unsafe {
-        use std::arch::x86_64::*;
-        let needle = _mm_set1_epi32(c as i32);
-        let p = chunk.as_ptr() as *const __m128i;
-        let lo = _mm_cmpeq_epi32(_mm_loadu_si128(p), needle);
-        let hi = _mm_cmpeq_epi32(_mm_loadu_si128(p.add(1)), needle);
-        (_mm_movemask_ps(_mm_castsi128_ps(lo)) | (_mm_movemask_ps(_mm_castsi128_ps(hi)) << 4))
-            as u32
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        let mut mask = 0u32;
-        for (i, &k) in chunk.iter().enumerate() {
-            mask |= ((k == c) as u32) << i;
-        }
-        mask
-    }
-}
-
 impl Trie {
     /// Empty.
     pub fn new() -> Self {
-        Self {
-            nodes: vec![Node::new(0, None, false, 0, "")],
-            chars: vec!['\0'; 1 + CHUNK],
-            tables: Vec::new(),
-        }
-    }
-
-    #[inline(always)]
-    pub(crate) fn root(&self) -> &Node {
-        &self.nodes[ROOT as usize]
+        let mut ret = Self {
+            nodes: Vec::new(),
+            hot: Vec::new(),
+            screen: OnceLock::new(),
+        };
+        ret.push(Node::new(0, None, false, 0, ""));
+        ret.update_all_hot();
+        ret
     }
 
     /// Returns the node at `index` (e.g. returned by [`Trie::child`]).
@@ -214,50 +252,53 @@ impl Trie {
         &self.nodes[index as usize]
     }
 
-    /// Returns the index of the child of `node` (which must belong to this trie) for `c`, or
-    /// [`NONE`].
+    /// Returns the frequently needed part of the node at `index`.
     #[inline(always)]
-    fn child_index(&self, node: &Node, c: char) -> u32 {
-        if node.table != NO_TABLE {
-            return if c.is_ascii() {
-                let offset = self.tables[node.table as usize][c as usize];
-                if offset == NO_CHILD {
-                    NONE
-                } else {
-                    node.first_child + offset as u32
-                }
-            } else {
-                let range = node.children();
-                match self.chars[range.clone()].binary_search(&c) {
-                    Ok(i) => (range.start + i) as u32,
-                    Err(_) => NONE,
-                }
-            };
+    pub(crate) fn hot(&self, index: u32) -> &HotNode {
+        &self.hot[index as usize]
+    }
+
+    /// Returns the index of the child of the node at `index` for `c`, or [`NONE`].
+    #[inline(always)]
+    pub(crate) fn child_index(&self, index: u32, c: char) -> u32 {
+        let node = self.hot(index);
+        let mask = char_mask(c);
+        if node.child_mask & mask == 0 {
+            return NONE;
         }
-        // Nodes without a table have at most `CHUNK` children, so compare them all at once
-        // (vectorized), since the position of the child (if any) is unpredictable.
-        debug_assert!(node.num_children as usize <= CHUNK);
-        let start = node.first_child as usize;
-        let chunk: &[char; CHUNK] = self.chars[start..start + CHUNK].try_into().unwrap();
-        let mask = chunk_mask(chunk, c) & ((1u32 << node.num_children) - 1);
-        if mask != 0 {
-            (start + mask.trailing_zeros() as usize) as u32
+        // Children are sorted by code, so those with lesser codes come first.
+        let lesser = node.child_mask & (mask - 1);
+        // Usually there are none, in which case avoid counting (slow without special instructions).
+        let child = node.first_child + if lesser == 0 { 0 } else { lesser.count_ones() };
+        if mask != 1 << OTHER_CODE {
+            child
         } else {
-            NONE
+            self.other_child_index(index, child, c)
+        }
+    }
+
+    /// Like [`Trie::child_index`], for a character with [`OTHER_CODE`], given the index of the first
+    /// child of the node with that code.
+    #[inline(never)]
+    fn other_child_index(&self, index: u32, first: u32, c: char) -> u32 {
+        let range = first as usize..self.node(index).children().end;
+        match self.nodes[range].binary_search_by_key(&Some(c), |node| node.last) {
+            Ok(i) => first + i as u32,
+            Err(_) => NONE,
         }
     }
 
     /// Whether the root has a child for `c`.
     #[inline(always)]
     pub(crate) fn root_has_child(&self, c: char) -> bool {
-        self.child_index(self.root(), c) != NONE
+        self.child_index(ROOT, c) != NONE
     }
 
-    /// Returns the index of the child of `node` (which must belong to this trie) for `c`, and
-    /// the child itself, if any.
+    /// Returns the index of the child of the node at `index` for `c`, and the child itself, if
+    /// any.
     #[inline(always)]
-    pub(crate) fn child(&self, node: &Node, c: char) -> Option<(u32, &Node)> {
-        let index = self.child_index(node, c);
+    pub(crate) fn child(&self, index: u32, c: char) -> Option<(u32, &Node)> {
+        let index = self.child_index(index, c);
         if index == NONE {
             None
         } else {
@@ -274,6 +315,28 @@ impl Trie {
     ) -> impl Iterator<Item = (u32, &'a Node)> + 'a {
         node.children()
             .map(move |index| (index as u32, &self.nodes[index]))
+    }
+
+    /// Returns the [`Screen`] of the words in the trie.
+    #[inline]
+    pub(crate) fn screen(&self) -> &Screen {
+        self.screen.get_or_init(|| Screen::new(self))
+    }
+
+    /// Calls `f` with each word, without any leading space, and the index of its node.
+    pub(crate) fn for_each_word(&self, mut f: impl FnMut(&[char], u32)) {
+        let mut word = Vec::new();
+        // Nodes to visit, and the length of the word leading to the parent of each.
+        let mut stack = vec![(ROOT, 0)];
+        while let Some((index, parent_len)) = stack.pop() {
+            let node = self.node(index);
+            word.truncate(parent_len);
+            word.extend(node.last);
+            if node.word {
+                f(&word, index);
+            }
+            stack.extend(node.children().map(|child| (child as u32, word.len())));
+        }
     }
 
     /// Allows direct mutable access to the global default trie of words.
@@ -301,53 +364,62 @@ impl Trie {
     /// Any profanity words added this way will not support false positives. For example, if you add the word
     /// "field," you can expect "cornfield" to be detected as well, unless you call `add_word("cornfield", Type::None)`.
     pub fn set(&mut self, word: &str, typ: Type) {
-        self.add(word, typ, true);
+        let path = self.add(word, typ, true);
+        // Any others are unused.
+        self.hot.resize(self.nodes.len(), HotNode::UNUSED);
+        for index in path {
+            self.hot[index as usize] = self.new_hot(index as usize);
+            for child in self.nodes[index as usize].children() {
+                self.hot[child] = self.new_hot(child);
+            }
+        }
     }
 
-    fn push(&mut self, node: Node, c: char) -> u32 {
+    fn push(&mut self, node: Node) -> u32 {
         let index = u32::try_from(self.nodes.len())
             .ok()
             .filter(|&index| index <= MAX_NODE_INDEX)
             .expect("too many trie nodes");
         self.nodes.push(node);
-        self.chars.insert(self.nodes.len() - 1, c);
         index
     }
 
-    /// Updates the lookup table of the node at `index`, creating it if necessary.
-    fn update_table(&mut self, index: usize) {
+    /// The [`HotNode`] corresponding to the node at `index`.
+    fn new_hot(&self, index: usize) -> HotNode {
         let node = &self.nodes[index];
-        if node.num_children as usize <= CHUNK {
-            return;
-        }
-        let range = node.children();
-        let first_child = range.start;
-        let table = if node.table == NO_TABLE {
-            let table = u32::try_from(self.tables.len()).expect("too many tables");
-            self.tables.push([NO_CHILD; 128]);
-            self.nodes[index].table = table;
-            table
-        } else {
-            node.table
-        };
-        let table = &mut self.tables[table as usize];
-        *table = [NO_CHILD; 128];
-        for i in range {
-            let c = self.chars[i];
-            if c.is_ascii() {
-                // Children are sorted, so ASCII children come first.
-                table[c as usize] = (i - first_child) as u8;
-            }
+        HotNode {
+            child_mask: self
+                .nodes
+                .get(node.children())
+                // Out of bounds if there are no children.
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|child| child.last)
+                .fold(0, |mask, c| mask | char_mask(c)),
+            first_child: node.first_child,
+            last_code: node.last.map_or(OTHER_CODE, char_code),
+            last_byte: node.last.map_or(0, |c| c as u32 as u8),
+            depth: node.depth,
+            flags: [
+                (node.word, HotNode::WORD),
+                (
+                    node.deletable && node.depth >= MIN_DELETION_DEPTH,
+                    HotNode::DELETABLE,
+                ),
+                (
+                    node.deletable && node.depth.saturating_add(1) >= MIN_DELETION_WORD_DEPTH,
+                    HotNode::END_DELETABLE,
+                ),
+            ]
+            .into_iter()
+            .filter(|&(condition, _)| condition)
+            .fold(0, |flags, (_, flag)| flags | flag),
         }
     }
 
-    /// Rebuilds all lookup tables.
-    fn rebuild_tables(&mut self) {
-        self.tables.clear();
-        for i in 0..self.nodes.len() {
-            self.nodes[i].table = NO_TABLE;
-            self.update_table(i);
-        }
+    /// Must be called after modifying many nodes.
+    fn update_all_hot(&mut self) {
+        self.hot = (0..self.nodes.len()).map(|i| self.new_hot(i)).collect();
     }
 
     /// Returns the index of the child of node `parent` for `c`, creating it if necessary.
@@ -356,7 +428,9 @@ impl Trie {
     fn child_or_insert(&mut self, parent: u32, c: char, trace: &str) -> u32 {
         let node = &self.nodes[parent as usize];
         let range = node.children();
-        let i = match self.chars[range.clone()].binary_search(&c) {
+        let i = match self.nodes[range.clone()]
+            .binary_search_by_key(&Some(child_order(c)), |node| node.last.map(child_order))
+        {
             Ok(i) => return (range.start + i) as u32,
             Err(i) => i,
         };
@@ -371,12 +445,10 @@ impl Trie {
             let new_capacity = (capacity * 2).max(1);
             let new_start = u32::try_from(self.nodes.len()).expect("too many trie nodes");
             for j in range.clone() {
-                let moved = self.nodes[j].clone();
-                let moved_c = self.chars[j];
-                self.push(moved, moved_c);
+                self.push(self.nodes[j].clone());
             }
             for _ in len..new_capacity {
-                self.push(Node::new(0, None, false, 0, ""), '\0');
+                self.push(Node::new(0, None, false, 0, ""));
             }
             let node = &mut self.nodes[parent as usize];
             node.first_child = new_start;
@@ -387,14 +459,14 @@ impl Trie {
         let start = node.first_child as usize;
         let end = start + node.num_children as usize;
         self.nodes[start + i..end].rotate_right(1);
-        self.chars[start + i..end].rotate_right(1);
         self.nodes[start + i] = Node::new(depth, Some(c), uniform, path, trace);
-        self.chars[start + i] = c;
-        self.update_table(parent as usize);
         (start + i) as u32
     }
 
-    fn add(&mut self, mut word: &str, typ: Type, overwrite: bool) {
+    /// Returns the index of each node on the path to the word, starting from the root. Afterwards, the
+    /// [`HotNode`]s of these, and of their children (which may have moved), must be updated.
+    fn add(&mut self, mut word: &str, typ: Type, overwrite: bool) -> Vec<u32> {
+        self.screen = OnceLock::new();
         let mut current = 0u32;
         // Inserting a child only moves the children of its parent, never the nodes on the path.
         let mut path = vec![current];
@@ -424,19 +496,17 @@ impl Trie {
             "if word is Type::SAFE, it cannot be anything else"
         );
         // Not unset if the word is later overwritten, which only costs a little performance.
-        if current.is_deletable_word() {
-            for index in path {
-                self.nodes[index as usize].deletable = true;
-            }
+        let deletable = current.is_deletable_word();
+        for &index in &path {
+            self.nodes[index as usize].deletable |= deletable;
         }
+        path
     }
 
     /// Lays out the nodes in breadth-first order, without wasted space, which improves locality.
     fn compact(&mut self) {
         let mut nodes = Vec::with_capacity(self.nodes.len());
-        let mut chars = Vec::with_capacity(self.nodes.len() + CHUNK);
         nodes.push(self.nodes[0].clone());
-        chars.push('\0');
         // `old[i]` is the old index of the node at new index `i`.
         let mut old = vec![0usize];
         let mut i = 0;
@@ -452,15 +522,12 @@ impl Trie {
             node.capacity = node.num_children;
             for j in range {
                 nodes.push(self.nodes[j].clone());
-                chars.push(self.chars[j]);
                 old.push(j);
             }
             i += 1;
         }
-        chars.extend([CHUNK_PAD; CHUNK]);
         self.nodes = nodes;
-        self.chars = chars;
-        self.rebuild_tables();
+        self.update_all_hot();
     }
 }
 
@@ -479,7 +546,7 @@ impl FromIterator<(&'static str, Type)> for Trie {
 /// `{ root: { children: { char: Node, .. }, word, contains_space, typ, depth, last } }`.
 #[cfg(feature = "serde")]
 mod serde_impl {
-    use super::{Node, Trie};
+    use super::{child_order, Node, Trie};
     use crate::{Map, Type};
     use serde::ser::{SerializeMap, SerializeStruct};
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -498,7 +565,8 @@ mod serde_impl {
             let range = trie.nodes[index].children();
             let mut map = serializer.serialize_map(Some(range.len()))?;
             for index in range {
-                map.serialize_entry(&trie.chars[index], &NodeRef { trie, index })?;
+                let c = trie.nodes[index].last.expect("child has a character");
+                map.serialize_entry(&c, &NodeRef { trie, index })?;
             }
             map.end()
         }
@@ -555,7 +623,6 @@ mod serde_impl {
                 first_child: super::NONE,
                 num_children: 0,
                 capacity: 0,
-                table: super::NO_TABLE,
                 word: self.word,
                 contains_space: self.contains_space,
                 typ: self.typ,
@@ -585,7 +652,7 @@ mod serde_impl {
             let mut queue = std::collections::VecDeque::from([(owned.root, 0usize)]);
             while let Some((owned, index)) = queue.pop_front() {
                 let mut children: Vec<(char, OwnedNode)> = owned.children.into_iter().collect();
-                children.sort_unstable_by_key(|&(c, _)| c);
+                children.sort_unstable_by_key(|&(c, _)| child_order(c));
                 let n = u32::try_from(children.len()).expect("too many trie nodes");
                 let first_child = if n == 0 {
                     super::NONE
@@ -599,10 +666,11 @@ mod serde_impl {
                 node.num_children = n;
                 node.capacity = n;
                 for (c, child) in children {
-                    let child_index = trie.push(
-                        child.to_node(parent.child_is_uniform(c), Node::extend_path(path, c)),
-                        c,
-                    );
+                    let mut node =
+                        child.to_node(parent.child_is_uniform(c), Node::extend_path(path, c));
+                    // Redundant with the key, which lookups must agree with.
+                    node.last = Some(c);
+                    let child_index = trie.push(node);
                     queue.push_back((child, child_index as usize));
                 }
             }
@@ -614,7 +682,7 @@ mod serde_impl {
                     || node.children().any(|child| trie.nodes[child].deletable);
                 trie.nodes[i].deletable = deletable;
             }
-            trie.rebuild_tables();
+            trie.update_all_hot();
             Ok(trie)
         }
     }
@@ -622,26 +690,28 @@ mod serde_impl {
 
 #[cfg(test)]
 mod tests {
-    use super::{Node, Trie};
+    use super::{HotNode, Trie, ROOT};
     use crate::Type;
     use rand::rngs::StdRng;
+    use rand::seq::SliceRandom;
     use rand::{Rng, SeedableRng};
 
     /// Recursively checks that two tries have the same structure and contents, and that all
     /// children are found by lookup.
-    fn assert_equivalent(a: &Trie, a_node: &Node, b: &Trie, b_node: &Node) {
+    fn assert_equivalent(a: &Trie, a_index: u32, b: &Trie, b_index: u32) {
+        let (a_node, b_node) = (a.node(a_index), b.node(b_index));
         assert_eq!(a_node.word, b_node.word);
         assert_eq!(a_node.contains_space, b_node.contains_space);
         assert_eq!(a_node.typ, b_node.typ);
         assert_eq!(a_node.depth, b_node.depth);
         assert_eq!(a_node.last, b_node.last);
         assert_eq!(a_node.num_children, b_node.num_children);
+        assert_eq!(*a.hot(a_index), a.new_hot(a_index as usize));
         for i in a_node.children() {
-            let c = a.chars[i];
-            let (_, a_child) = a.child(a_node, c).unwrap();
-            assert!(std::ptr::eq(a_child, &a.nodes[i]));
-            assert_eq!(a_child.last, Some(c));
-            let (_, b_child) = b.child(b_node, c).unwrap();
+            let c = a.nodes[i].last.unwrap();
+            let (a_child, _) = a.child(a_index, c).unwrap();
+            assert_eq!(a_child as usize, i);
+            let (b_child, _) = b.child(b_index, c).unwrap();
             assert_equivalent(a, a_child, b, b_child);
         }
     }
@@ -652,7 +722,7 @@ mod tests {
             .chars()
             .collect();
         let mut rng = StdRng::seed_from_u64(0);
-        let words: Vec<(&'static str, Type)> = (0..3000)
+        let mut words: Vec<(&'static str, Type)> = (0..3000)
             .map(|_| {
                 let len = rng.gen_range(1..8);
                 let word: String = (0..len)
@@ -666,31 +736,25 @@ mod tests {
                 (&*Box::leak(word.into_boxed_str()), typ)
             })
             .collect();
+        words.sort_by_key(|&(word, _)| word.trim_start_matches(' '));
+        words.dedup_by_key(|&mut (word, _)| word.trim_start_matches(' '));
+        words.shuffle(&mut rng);
         let compacted: Trie = words.iter().copied().collect();
         let mut incremental = Trie::new();
         for &(word, typ) in &words {
-            incremental.add(word, typ, false);
+            incremental.set(word, typ);
         }
         assert!(incremental.nodes.len() > compacted.nodes.len());
-        assert_equivalent(
-            &compacted,
-            compacted.root(),
-            &incremental,
-            incremental.root(),
-        );
-        assert_equivalent(
-            &incremental,
-            incremental.root(),
-            &compacted,
-            compacted.root(),
-        );
+        assert_equivalent(&compacted, ROOT, &incremental, ROOT);
+        assert_equivalent(&incremental, ROOT, &compacted, ROOT);
         for &(word, _) in &words {
-            let mut node = incremental.root();
+            let mut index = ROOT;
             for c in word.trim_start_matches(' ').chars() {
-                node = incremental.child(node, c).unwrap().1;
+                index = incremental.child(index, c).unwrap().0;
             }
-            assert!(node.word);
-            assert!(incremental.child(node, '\0').is_none());
+            assert!(incremental.node(index).word);
+            assert!(incremental.hot(index).flags & HotNode::WORD != 0);
+            assert!(incremental.child(index, '\0').is_none());
         }
 
         #[cfg(feature = "serde")]
@@ -698,12 +762,7 @@ mod tests {
             let json = serde_json::to_string(&incremental).unwrap();
             let deserialized: Trie = serde_json::from_str(&json).unwrap();
             assert_eq!(json, serde_json::to_string(&compacted).unwrap());
-            assert_equivalent(
-                &deserialized,
-                deserialized.root(),
-                &compacted,
-                compacted.root(),
-            );
+            assert_equivalent(&deserialized, ROOT, &compacted, ROOT);
         }
     }
 }

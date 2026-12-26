@@ -57,6 +57,19 @@ impl<I: Iterator<Item = char>> BufferProxyIterator<I> {
         ret
     }
 
+    /// The underlying iterator, which must only be advanced if nothing was read yet, in which case
+    /// [`BufferProxyIterator::skip_read`] must be called.
+    pub fn iter_mut(&mut self) -> &mut I {
+        debug_assert!(self.index().is_none());
+        &mut self.iter
+    }
+
+    /// Accounts for `len` characters having been read, and spied, elsewhere.
+    pub fn skip_read(&mut self, len: usize) {
+        debug_assert!(self.buffer.is_empty());
+        self.buffer_start_position += len;
+    }
+
     /// Censors a given range (must be fully resident in the buffer).
     pub fn censor(&mut self, range: RangeInclusive<usize>, replacement: char) {
         let start = self.buffer_start_position;
