@@ -836,14 +836,7 @@ fn legend(out: &mut String, names: &[&str], y: f64) -> f64 {
 /// (points between two configurations are reachable by choosing randomly between them); up and to
 /// the right is better.
 fn accuracy_svg(datasets: &[&str], filters: &[FilterSummary]) -> String {
-    // Picks a tick step giving at most 6 intervals up to 100%, and the axis minimum.
-    let axis = |min: f64| {
-        [0.01, 0.02, 0.05, 0.1, 0.2]
-            .into_iter()
-            .map(|step| (step, (min / step - 1e-9).floor() * step))
-            .find(|(step, lo)| (1.0 - lo) / step <= 6.0 + 1e-9)
-            .unwrap()
-    };
+    const TICKS: i32 = 5;
     let cols = 2;
     let rows = datasets.len().div_ceil(cols);
     let width = 872.0;
@@ -874,33 +867,17 @@ fn accuracy_svg(datasets: &[&str], filters: &[FilterSummary]) -> String {
     for (index, dataset) in datasets.iter().enumerate() {
         let ox = left + (index % cols) as f64 * (panel_w + gap_x);
         let oy = top + (index / cols) as f64 * (panel_h + gap_y);
-        // Fit the axes to the non-trivial frontier vertices and defaults.
-        let interesting = || {
-            filters.iter().flat_map(move |f| {
-                f.hulls[index]
-                    .iter()
-                    .copied()
-                    .filter(|&(x, y)| (x, y) != (0.0, 1.0) && (x, y) != (1.0, 0.0))
-                    .chain(std::iter::once((
-                        f.defaults[index].positive,
-                        f.defaults[index].negative,
-                    )))
-            })
-        };
-        let (x_step, x_min) = axis(interesting().map(|p| p.0).fold(1.0, f64::min));
-        let (y_step, y_min) = axis(interesting().map(|p| p.1).fold(1.0, f64::min));
-        let px = |v: f64| ox + (v - x_min) / (1.0 - x_min) * panel_w;
-        let py = |v: f64| oy + panel_h - (v - y_min) / (1.0 - y_min) * panel_h;
+        let px = |v: f64| ox + v * panel_w;
+        let py = |v: f64| oy + panel_h - v * panel_h;
 
         let _ = write!(
             out,
-            "<text x=\"{ox}\" y=\"{:.1}\" font-size=\"13\" font-weight=\"600\" fill=\"{TEXT}\">{dataset}</text>\
-<defs><clipPath id=\"panel{index}\"><rect x=\"{ox}\" y=\"{oy}\" width=\"{panel_w}\" height=\"{panel_h}\"/></clipPath></defs>",
+            "<text x=\"{ox}\" y=\"{:.1}\" font-size=\"13\" font-weight=\"600\" fill=\"{TEXT}\">{dataset}</text>",
             oy - 12.0
         );
-        // Grid and labels every step, counting down from 100%.
-        for k in 0..=((1.0 - x_min) / x_step).round() as i32 {
-            let t = 1.0 - k as f64 * x_step;
+        // Always 0-100%, so that no part of any line is cut off.
+        for k in 0..=TICKS {
+            let t = k as f64 / TICKS as f64;
             let x = px(t);
             let _ = write!(
                 out,
@@ -911,8 +888,8 @@ fn accuracy_svg(datasets: &[&str], filters: &[FilterSummary]) -> String {
                 t * 100.0
             );
         }
-        for k in 0..=((1.0 - y_min) / y_step).round() as i32 {
-            let t = 1.0 - k as f64 * y_step;
+        for k in 0..=TICKS {
+            let t = k as f64 / TICKS as f64;
             let y = py(t);
             let _ = write!(
                 out,
@@ -928,7 +905,7 @@ fn accuracy_svg(datasets: &[&str], filters: &[FilterSummary]) -> String {
             out,
             "<line x1=\"{ox}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{AXIS}\"/>\
 <line x1=\"{ox}\" y1=\"{oy}\" x2=\"{ox}\" y2=\"{:.1}\" stroke=\"{AXIS}\"/>\
-<line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{TEXT_MUTED}\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" clip-path=\"url(#panel{index})\"/>",
+<line x1=\"{:.1}\" y1=\"{:.1}\" x2=\"{:.1}\" y2=\"{:.1}\" stroke=\"{TEXT_MUTED}\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>",
             oy + panel_h,
             ox + panel_w,
             oy + panel_h,
@@ -948,7 +925,7 @@ fn accuracy_svg(datasets: &[&str], filters: &[FilterSummary]) -> String {
                 .collect();
             let _ = write!(
                 out,
-                "<polyline points=\"{}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\" clip-path=\"url(#panel{index})\"/>",
+                "<polyline points=\"{}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>",
                 path.join(" ")
             );
         }

@@ -587,13 +587,15 @@ impl<I: Iterator<Item = char>> Censor<I> {
     /// least promising ones are dropped, which rarely happens outside of long runs of digits and
     /// symbols (which could stand for many different letters).
     ///
-    /// Lower limits may miss some obfuscated profanity, or censor some clean words that happen to
-    /// contain profanity. [`Censor::censor`] and iteration may also disagree about such text.
+    /// Lower limits miss more profanity, mostly if obfuscated but sometimes in plain text (e.g. 16
+    /// misses about 1% of what would otherwise be detected in chat), and may censor clean words that
+    /// happen to contain profanity. [`Censor::censor`] and iteration may also disagree about such
+    /// text.
     ///
     /// # Speed
     ///
     /// The time to process worst-case input is roughly proportional to the limit, e.g. 16 takes
-    /// about half as long as 32. Typical input isn't affected.
+    /// about half as long as 32. Typical input takes the same time regardless.
     ///
     /// The default is `32`.
     pub fn with_max_matches(&mut self, max_matches: usize) -> &mut Self {
@@ -2809,9 +2811,12 @@ mod tests {
         censor.with_max_matches(usize::MAX);
         assert!(!evicts(&mut censor, usize::MAX));
 
-        // Simple text doesn't need many matches.
-        let text = "hello fuck you";
-        for limit in [4, 1000] {
+        // Simple text doesn't need many matches, even if it could be misread, or resembles many
+        // false positives.
+        for (text, limit) in ["hello fuck you", "ttt kill yourself", "just kill yourself"]
+            .into_iter()
+            .flat_map(|text| [4, 16, 1000].map(|limit| (text, limit)))
+        {
             let mut censor = Censor::from_str(text);
             censor.with_max_matches(limit);
             assert_eq!(

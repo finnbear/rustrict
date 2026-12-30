@@ -470,7 +470,8 @@ impl Match {
         ret
     }
 
-    /// Lower is more promising: fewer replacements/skips, then deeper, then more recent, etc.
+    /// Lower is more promising: fewer replacements/skips than the depth can afford, then verbatim
+    /// letters, then possibly profane, then deeper, then more recent, etc.
     /// Packed into an integer for speed. Ties must be broken by [`Node::path`] and then by
     /// [`Match::key`], so that the order of different matches (of the same trie) is always
     /// determined, regardless of their order in memory. `node` is that of the match.
@@ -486,12 +487,19 @@ impl Match {
             + (self.skipped() as u64 + 1).ilog2() as u64
             + self.gap() as u64)
             .saturating_sub(depth as u64)
-            .min(511)
+            .min(255)
             // Matches consisting entirely of non-letters (e.g. seeded by a run of punctuation or
             // digits) are less promising than those with literal letters (e.g. "s!@#h!@#i").
-            | (((self.letters() == 0) as u64) << 9);
+            | (((self.letters() == 0) as u64) << 8);
+        // Depth isn't everything, since doubled letters don't add any (e.g. "kill" as "kil"), so
+        // such matches shouldn't be evicted in favor of deeper misreadings (e.g. 'l' as 'i')...
+        let misread = self.ambiguous_replacements() | self.replacements() | self.gap() != 0;
+        // ...or of those that could only cancel profanity.
+        let harmless = node.flags & HotNode::PROFANE == 0;
         let age = pos.saturating_sub(self.start).min(255) as u64;
-        (penalty << 53)
+        (penalty << 55)
+            | ((misread as u64) << 54)
+            | ((harmless as u64) << 53)
             | ((255 - depth as u64) << 45)
             | (age << 37)
             | ((self.spaces() as u64) << 29)

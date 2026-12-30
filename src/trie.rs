@@ -120,7 +120,8 @@ pub(crate) struct HotNode {
     pub last_byte: u8,
     /// See [`Node::depth`].
     pub depth: u8,
-    /// Bitwise OR of [`HotNode::WORD`], [`HotNode::DELETABLE`], and [`HotNode::END_DELETABLE`].
+    /// Bitwise OR of [`HotNode::WORD`], [`HotNode::DELETABLE`], [`HotNode::END_DELETABLE`], and
+    /// [`HotNode::PROFANE`].
     pub flags: u8,
 }
 
@@ -131,6 +132,8 @@ impl HotNode {
     pub const DELETABLE: u8 = 1 << 1;
     /// Whether matches at the node may skip the last character of a word (see [`Node::deletable`]).
     pub const END_DELETABLE: u8 = 1 << 2;
+    /// See [`Node::profane`].
+    pub const PROFANE: u8 = 1 << 3;
 
     /// Corresponds to a node that isn't used.
     const UNUSED: Self = Self {
@@ -171,6 +174,9 @@ pub(crate) struct Node {
     /// at such nodes may skip a missing character (see
     /// [`Match::deletions`](crate::mtch::Match::deletions)).
     pub deletable: bool,
+    /// Whether self or a descendant is an inappropriate word, as opposed to only safe words and
+    /// false positives.
+    pub profane: bool,
     /// Whether the number of (contiguous) nodes reserved for children is `num_children` rounded up to
     /// a power of two, as opposed to exactly `num_children`.
     spare: bool,
@@ -202,6 +208,7 @@ impl Node {
             last,
             uniform,
             deletable: false,
+            profane: false,
             spare: false,
             path,
             #[cfg(feature = "trace")]
@@ -414,6 +421,7 @@ impl Trie {
                     node.deletable && node.depth.saturating_add(1) >= MIN_DELETION_WORD_DEPTH,
                     HotNode::END_DELETABLE,
                 ),
+                (node.profane, HotNode::PROFANE),
             ]
             .into_iter()
             .filter(|&(condition, _)| condition)
@@ -499,10 +507,14 @@ impl Trie {
             !(current.typ.is(Type::ANY) && current.typ.is(Type::SAFE)),
             "if word is Type::SAFE, it cannot be anything else"
         );
-        // Not unset if the word is later overwritten, which only costs a little performance.
+        // Not unset if the word is later overwritten, which only costs a little performance (and
+        // affects which matches are evicted).
         let deletable = current.is_deletable_word();
+        let profane = current.typ.is(Type::ANY);
         for &index in &path {
-            self.nodes[index as usize].deletable |= deletable;
+            let node = &mut self.nodes[index as usize];
+            node.deletable |= deletable;
+            node.profane |= profane;
         }
         path
     }
@@ -635,6 +647,7 @@ mod serde_impl {
                 last: self.last,
                 uniform,
                 deletable: false, // see below.
+                profane: false,   // see below.
                 spare: false,
                 path,
                 #[cfg(feature = "trace")]
@@ -685,7 +698,10 @@ mod serde_impl {
                 let node = &trie.nodes[i];
                 let deletable = node.is_deletable_word()
                     || node.children().any(|child| trie.nodes[child].deletable);
+                let profane = node.typ.is(Type::ANY)
+                    || node.children().any(|child| trie.nodes[child].profane);
                 trie.nodes[i].deletable = deletable;
+                trie.nodes[i].profane = profane;
             }
             trie.update_all_hot();
             Ok(trie)
@@ -711,6 +727,8 @@ mod tests {
         assert_eq!(a_node.depth, b_node.depth);
         assert_eq!(a_node.last, b_node.last);
         assert_eq!(a_node.num_children, b_node.num_children);
+        assert_eq!(a_node.profane, b_node.profane);
+        assert_eq!(a_node.deletable, b_node.deletable);
         assert_eq!(*a.hot(a_index), a.new_hot(a_index as usize));
         for i in a_node.children() {
             let c = a.nodes[i].last.unwrap();
